@@ -26,10 +26,10 @@ FOOTER = ('<div style="font-size:8px;width:100%;text-align:center;color:#666;">'
 
 COMPACT_CSS = """
 @media print {
-  body, body.lecture-mode { font-size: 10pt !important; line-height: 1.45 !important; }
+  body, body.lecture-mode { font-size: 11pt !important; line-height: 1.45 !important; }
   body.lecture-mode .page-head h1 { font-size: 16pt !important; }
-  body.lecture-mode h2, .sec-title { font-size: 11.5pt !important; }
-  body.lecture-mode h3 { font-size: 10.5pt !important; }
+  body.lecture-mode h2, .sec-title { font-size: 12.5pt !important; }
+  body.lecture-mode h3 { font-size: 11.5pt !important; }
   .sec { break-inside: auto !important; margin-top: .45rem !important; padding-top: .45rem !important; }
   .note, ol.steps > li, pre.code-block, table.tbl, .tbl-wrap { break-inside: auto !important; }
   .note { margin: .4rem 0 !important; padding: .4rem .65rem !important; }
@@ -70,6 +70,9 @@ def main():
                 # 촬영 예정(캡처 자리표시자) figure 제거
                 pg.evaluate("document.querySelectorAll('figure').forEach(f=>{if(f.querySelector('.capture-guide'))f.remove()})")
                 pg.evaluate("document.querySelectorAll('.capture-guide').forEach(e=>e.remove())")
+                # "앞 강을 못 마쳤다면" 안내 박스·문구는 인쇄본에서 제외
+                pg.evaluate("""document.querySelectorAll('.note').forEach(n=>{const b=n.querySelector('b');if(b&&b.textContent.includes('앞 강을 못 마쳤다면'))n.remove()});
+                  document.querySelectorAll('li').forEach(l=>{if(l.textContent.includes('앞 강을 못 마쳤다면'))l.remove()})""")
                 pg.add_style_tag(content=COMPACT_CSS)
                 title = title_of(pg)
                 data = pg.pdf(format="A4", print_background=True,
