@@ -90,7 +90,7 @@
     {
       "parameters": {
         "sendTo": "본인이메일@example.com",
-        "subject": "=[일일 민원 브리핑] {{ $now.toFormat('yyyy-MM-dd') }}",
+        "subject": "=[일일 민원 브리핑] {{ $now.format('yyyy-MM-dd') }}",
         "emailType": "text",
         "message": "={{ $json.text }}",
         "options": {}

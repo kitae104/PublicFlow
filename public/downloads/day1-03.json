@@ -74,7 +74,7 @@
             "이메일": "={{ $json.이메일 }}",
             "종류": "={{ $json.종류 }}",
             "상세설명": "={{ $json.상세설명 }}",
-            "등록일": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            "등록일": "={{ $now.format('yyyy-MM-dd') }}"
           },
           "schema": [
             { "id": "이름", "displayName": "이름", "type": "string", "display": true, "required": false, "defaultMatch": false, "canBeUsedToMatch": true },

@@ -112,7 +112,7 @@
           <code class="val">이메일</code> = <code class="val">{{ $json.이메일 }}</code><br>
           <code class="val">종류</code> = <code class="val">{{ $json.종류 }}</code><br>
           <code class="val">상세설명</code> = <code class="val">{{ $json.상세설명 }}</code><br>
-          <code class="val">등록일</code> = <code class="val">{{ $now.toFormat('yyyy-MM-dd') }}</code>
+          <code class="val">등록일</code> = <code class="val">{{ $now.format('yyyy-MM-dd') }}</code>
         </p>
         <figure class="capture" id="fig-d1-03-5">
           <div class="capture-cap">[그림 3-5] 여섯 칸 모두 <code class="val">Expression</code> 모드로 전환된 매핑 패널</div>
@@ -159,7 +159,7 @@
       </details>
     </div>
     <div class="quiz-item">
-      <p class="quiz-q"><span class="qtype">객관식</span>Q2. 칸 매핑 시 <code class="val">{{ $now.toFormat('yyyy-MM-dd') }}</code>를 입력하기 전에 반드시 해야 하는 것은?</p>
+      <p class="quiz-q"><span class="qtype">객관식</span>Q2. 칸 매핑 시 <code class="val">{{ $now.format('yyyy-MM-dd') }}</code>를 입력하기 전에 반드시 해야 하는 것은?</p>
       <ol class="quiz-choices">
         <li>구글 계정 재로그인</li>
         <li>해당 칸을 표현식(Expression) 모드로 전환</li>
@@ -184,7 +184,7 @@
     <ul class="bullets">
       <li>시트 1행에 머리글 <code class="val">접수시각</code>을 새로 만들고, <code class="val">시트에 기록</code>의 칸 매핑에 <code class="val">접수시각</code>을 추가해 아래 식을 넣어 보세요</li>
     </ul>
-<pre class="code-block">{{ $now.toFormat('HH:mm') }}</pre>
+<pre class="code-block">{{ $now.format('HH:mm') }}</pre>
     <p>민원이 <b>몇 시에</b> 접수됐는지까지 남기는 것은 실제 접수 대장에서도 흔한 요구입니다.
        다음 강으로 넘어가기 전에 머리글을 지우고 매핑도 원래대로 되돌려 두세요(복제본에서 하면 신경 쓸 필요 없음).</p>
   </section>

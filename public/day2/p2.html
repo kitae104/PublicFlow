@@ -111,7 +111,7 @@
         <code class="val">+</code> → <code class="val">Gmail</code>(1일차 자격증명)
         <p>
           <code class="val">To</code> = 본인 이메일(글자 그대로)<br>
-          <code class="val">Subject</code> = 표현식, <code class="val">[일일 민원 브리핑] {{ $now.toFormat('yyyy-MM-dd') }}</code><br>
+          <code class="val">Subject</code> = 표현식, <code class="val">[일일 민원 브리핑] {{ $now.format('yyyy-MM-dd') }}</code><br>
           <code class="val">Email Type</code> = <code class="val">Text</code><br>
           <code class="val">Message</code> = 표현식, <code class="val">{{ $json.text }}</code>
         </p>

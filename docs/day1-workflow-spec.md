@@ -57,14 +57,15 @@ n8n에서 노드의 출력은 그 노드가 만든 결과다. Gmail 노드를 �
 시트 머리글과 노드 매핑 양쪽 모두 이 여섯 개로 쓴다. `쓰레기종류`는 쓰지 않는다(민원 종류가
 쓰레기에 한정되지 않는다).
 
-### 결정 4: 날짜 표현식은 `toFormat()`으로 통일
+### 결정 4: 날짜 표현식은 `format()`으로 통일
 
-원본 03번은 `$now.format('yyyy-MM-dd')`, 04번은
-`$now.toFormat('yyyy년 MM월 dd일 HH시 mm분')`을 쓴다. n8n의 `$now`는 Luxon DateTime이고
-**Luxon의 포맷 메서드는 `toFormat()`**이다. 강의 전체에서 `toFormat()`만 가르친다.
+원본 03번은 `$now.format(...)`, 04번은 `$now.toFormat(...)`을 쓴다. `$now`는 Luxon
+DateTime이라 Luxon의 `toFormat()`도 동작하지만, n8n 표현식 문법이 n8n 자체 날짜 함수
+`format()`으로 바뀌었으므로 **강의 전체에서 `format()`만 가르친다.** `toFormat()`은
+02강 "더 해보기"(날짜 표현식이 처음 나오는 곳)에서 "예전 자료에 보이는 표기"로만 소개한다.
 
-- 03강 시트 `등록일`: `{{ $now.toFormat('yyyy-MM-dd') }}`
-- 04강 메일 본문 등록일: `{{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}`
+- 03강 시트 `등록일`: `{{ $now.format('yyyy-MM-dd') }}`
+- 04강 메일 본문 등록일: `{{ $now.format('yyyy년 MM월 dd일 HH시 mm분') }}`
 
 ### 결정 5: Gemini 모델은 강의에서 직접 지정한다
 
@@ -141,7 +142,7 @@ mappingMode `defineBelow`
 - `이메일` = `={{ $json.이메일 }}`
 - `종류` = `={{ $json.종류 }}`
 - `상세설명` = `={{ $json.상세설명 }}`
-- `등록일` = `={{ $now.toFormat('yyyy-MM-dd') }}`
+- `등록일` = `={{ $now.format('yyyy-MM-dd') }}`
 
 연결: `수동 실행` → `샘플 민원` → `시트에 기록`
 
@@ -151,7 +152,7 @@ mappingMode `defineBelow`
 - sendTo = `={{ $json.이메일 }}`
 - subject = `민원 접수`
 - emailType = `text`
-- message (원본 그대로, 등록일만 `toFormat`):
+- message (원본 그대로, 등록일만 `format`):
 ```
 =담당팀께,
 
@@ -162,7 +163,7 @@ mappingMode `defineBelow`
 - 이메일: {{ $json.이메일 }}
 - 민원 종류: {{ $json.종류 }}
 - 상세 설명: {{ $json.상세설명 }}
-- 등록일: {{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}
+- 등록일: {{ $now.format('yyyy년 MM월 dd일 HH시 mm분') }}
 
 내용 확인 후 신속한 처리 바랍니다.
 

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>추가자료 수강생 등록과 행사 공지 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 추가자료</nav>
+
+  <header class="page-head">
+    <h1>수강생 등록과 행사 공지</h1>
+    <p class="sub">폼으로 명단을 모으고, 그 명단에 공지 메일을 한 번에 보냅니다 — 약 40~60분</p>
+  </header>
+
+  <section class="sec" id="why">
+    <h2 class="sec-title">왜 이게 필요한가</h2>
+    <ul class="bullets">
+      <li>교육·설명회·행사를 열 때마다 참석자 이름·소속·이메일을 전화나 메일로 받아 엑셀에 옮겨 적음</li>
+      <li>행사 전 안내 메일을 보낼 때 명단에서 주소를 하나하나 복사해 받는 사람 칸에 붙여넣음</li>
+      <li>해결: <b>등록은 폼이 시트에 바로 쌓고</b>, <b>공지는 폼에 제목·일시·내용만 적으면 시트 명단 전원에게 이름을 넣은 HTML 메일로 자동 발송</b></li>
+    </ul>
+    <div class="note">
+      <b>추가 실습입니다</b> — 1일차 과정을 마친 뒤 골라서 진행하세요. 1일차 03·04강에서 연결한 구글 시트·Gmail 자격증명이 있다고 가정합니다.
+    </div>
+    <div class="note tip">
+      <b>새로 배우는 것</b> — 시트에 <b>쓰기만</b> 하던 1일차와 달리, 이번에는 시트를 <b>읽어와서</b> <code class="val">Loop Over Items</code>(반복) 노드로 <b>수강생 한 명씩 차례로</b> 메일을 보냅니다.
+    </div>
+  </section>
+
+  <section class="sec" id="goal">
+    <h2 class="sec-title">이번 시간에 만들 것</h2>
+    <p>서로 독립된 워크플로우 두 개를 만듭니다. 둘은 <b>같은 구글 시트의 같은 워크시트</b>를 함께 씁니다.</p>
+    <ul class="bullets">
+      <li><b>워크플로우 1 — 수강생 등록 폼:</b> <code class="val">수강생 등록 폼</code> → <code class="val">수강생 리스트에 추가</code></li>
+      <li><b>워크플로우 2 — 행사 공지 메일:</b> <code class="val">공지 입력 폼</code> → <code class="val">수강생 리스트 불러오기</code> → <code class="val">수강생마다 반복</code> ⇄ <code class="val">공지 메일 보내기</code></li>
+    </ul>
+    <p class="hint">워크플로우 1이 명단을 채우고, 워크플로우 2가 그 명단을 꺼내 씁니다. 1을 먼저 만들어 두세 명 등록해 둔 뒤 2로 넘어가세요.</p>
+  </section>
+
+  <section class="sec" id="sheet">
+    <h2 class="sec-title">준비 — 시트 만들기</h2>
+    <ol class="steps">
+      <li><span class="step-title">워크시트 추가</span>
+        1일차에 쓰던 스프레드시트를 열거나 새로 하나 만듭니다. 아래쪽 시트 탭 옆
+        <code class="val">+</code>를 눌러 새 시트를 만들고, 탭 이름을 더블클릭해
+        <code class="val">수강생 리스트</code>로 바꿉니다.
+        <span class="hint">띄어쓰기까지 정확히 같아야 n8n이 찾을 수 있습니다.</span>
+      </li>
+      <li><span class="step-title">머리글 넣기</span>
+        1행 A~D 칸에 차례대로 아래 네 개를 적습니다.
+        <p><code class="val">이름</code> · <code class="val">소속</code> ·
+           <code class="val">이메일</code> · <code class="val">등록일</code></p>
+        <span class="hint"><code class="val">등록일</code>은 폼에서 묻지 않고 n8n이 등록 날짜를 자동으로 적는 칸입니다.</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" id="steps">
+    <h2 class="sec-title">따라하기 — 워크플로우 1: 수강생 등록 폼</h2>
+    <ol class="steps">
+      <li><span class="step-title">새 워크플로우와 폼 트리거</span>
+        새 워크플로우를 만들고 이름을 <code class="val">수강생 등록 폼</code>으로
+        바꿉니다. 캔버스 가운데 <code class="val">+</code>를 눌러
+        <code class="val">On form submission</code>(<code class="val">n8n Form Trigger</code>)을 고릅니다.
+        <p>08강과 같은 방법으로 채웁니다.</p>
+        <p>
+          <code class="val">Form Title</code> → <code class="val">수강생 등록</code><br>
+          <code class="val">Form Description</code> → <code class="val">수업을 듣는 분은 이곳에 이름, 소속, 이메일을 등록해 주세요.</code>
+        </p>
+      </li>
+
+      <li><span class="step-title">폼 항목 세 개</span>
+        <code class="val">Add Form Element</code>를 눌러 아래 세 항목을 만들고, 셋 다
+        <code class="val">Required Field</code>를 켭니다.
+        <p>
+          <code class="val">이름</code> — Element Type <code class="val">Text</code><br>
+          <code class="val">소속</code> — Element Type <code class="val">Text</code><br>
+          <code class="val">이메일</code> — Element Type <code class="val">Email</code>
+        </p>
+        <span class="hint">항목 이름(Field Name)이 그대로 다음 노드의 <code class="val">$json.이름</code>·<code class="val">$json.소속</code>·<code class="val">$json.이메일</code>이 됩니다. 시트 머리글과 철자를 맞춰 두세요.</span>
+      </li>
+
+      <li><span class="step-title">시트에 한 줄 추가</span>
+        폼 오른쪽 <code class="val">+</code>를 누르고 <code class="val">Google Sheets</code> →
+        <code class="val">Append row in sheet</code>를 고릅니다. 03강에서 만든 자격증명을 고르고
+        <code class="val">Document</code>는 준비한 스프레드시트,
+        <code class="val">Sheet</code>는 <code class="val">수강생 리스트</code>를 고릅니다.
+        <p><code class="val">Mapping Column Mode</code>는
+           <code class="val">Map Each Column Manually</code>로 두면 머리글 네 개가 나타납니다.
+           각 칸을 아래처럼 채웁니다.</p>
+        <p>
+          <code class="val">이름</code> → <code class="val">{{ $json.이름 }}</code><br>
+          <code class="val">소속</code> → <code class="val">{{ $json.소속 }}</code><br>
+          <code class="val">이메일</code> → <code class="val">{{ $json.이메일 }}</code><br>
+          <code class="val">등록일</code> → <code class="val">{{ $now.format('yyyy-MM-dd') }}</code>
+        </p>
+        <span class="hint">머리글이 안 보이면 시트 이름을 잘못 골랐거나 1행이 비어 있는 것입니다.</span>
+      </li>
+
+      <li><span class="step-title">이름 정리하고 시험 등록</span>
+        두 노드 이름을 <code class="val">수강생 등록 폼</code> ·
+        <code class="val">수강생 리스트에 추가</code>로 바꿉니다.
+        <p><code class="val">Execute workflow</code>를 누르면 폼이 새 창으로 열립니다. 본인 정보로 한 번
+           등록하고 시트에 한 줄이 생기는지 확인합니다.</p>
+        <p>확인되면 오른쪽 위 활성화 스위치를 켭니다. 폼 트리거 노드의
+           <code class="val">Production URL</code>을 복사해 수강생에게 알려주면 누구나 등록할 수 있습니다.</p>
+        <div class="note warn">
+          <b>Test URL과 Production URL은 다릅니다</b>
+          Test URL은 편집 화면에서 실행 버튼을 누른 동안만 받습니다. 수강생에게는 반드시
+          활성화한 뒤의 <b>Production URL</b>을 알려주세요.
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" id="steps2">
+    <h2 class="sec-title">따라하기 — 워크플로우 2: 행사 공지 메일</h2>
+    <ol class="steps">
+      <li><span class="step-title">새 워크플로우와 공지 입력 폼</span>
+        워크플로우를 <b>새로 하나 더</b> 만들고 이름을 <code class="val">행사 공지 메일</code>로
+        바꿉니다. 트리거는 워크플로우 1과 같은 <code class="val">On form submission</code>을 고릅니다.
+        <p>
+          <code class="val">Form Title</code> → <code class="val">행사 공지 보내기</code><br>
+          <code class="val">Form Description</code> → <code class="val">입력한 내용이 수강생 리스트의 모든 분께 메일로 발송됩니다.</code>
+        </p>
+        <p>항목은 세 개, 모두 <code class="val">Required Field</code>를 켭니다.</p>
+        <p>
+          <code class="val">제목</code> — Element Type <code class="val">Text</code><br>
+          <code class="val">일시</code> — Element Type <code class="val">Text</code>
+          (Placeholder에 <code class="val">예: 12월 10일(수) 14시, 본관 3층 대회의실</code>)<br>
+          <code class="val">내용</code> — Element Type <code class="val">Textarea</code>
+        </p>
+        <span class="hint">일시를 날짜(Date) 항목이 아닌 Text로 받는 이유는 시각과 장소까지 자유롭게 적게 하려는 것입니다.</span>
+      </li>
+
+      <li><span class="step-title">명단 불러오기</span>
+        오른쪽 <code class="val">+</code>를 누르고 <code class="val">Google Sheets</code> →
+        <code class="val">Get row(s) in sheet</code>를 고릅니다. 같은 스프레드시트,
+        <code class="val">수강생 리스트</code> 시트를 고르고 <code class="val">Filters</code>는 비워 둡니다.
+        <p>이 노드까지 실행해 보면 OUTPUT에 <b>등록된 사람 수만큼 항목(item)</b>이 나옵니다.</p>
+      </li>
+
+      <li><span class="step-title">수강생마다 반복</span>
+        오른쪽 <code class="val">+</code>를 누르고 <code class="val">Loop Over Items (Split in Batches)</code>를 고릅니다.
+        <code class="val">Batch Size</code>는 <code class="val">1</code>로 둡니다 — <b>한 번에 한 명씩</b> 꺼내라는 뜻입니다.
+        <p>이 노드에는 출력이 두 개 있습니다.</p>
+        <p>
+          <code class="val">loop</code> — 이번 차례의 수강생 한 명이 나가는 곳. <b>여기에 메일 노드를 붙입니다.</b><br>
+          <code class="val">done</code> — 모든 수강생을 다 돈 뒤 한 번 나가는 곳. 이번에는 비워 둡니다.
+        </p>
+        <div class="note">
+          <b>반복이 도는 모습</b>
+          명단이 세 명이면 <code class="val">수강생마다 반복</code>이 첫 번째 사람을 <code class="val">loop</code>로 내보내고 →
+          메일을 보낸 뒤 다시 돌아와 → 두 번째 사람 → 세 번째 사람 순으로 돕니다. 더 남은 사람이 없으면
+          <code class="val">done</code>으로 빠져나와 끝납니다. 그래서 메일 노드의 출력을 <b>반드시 이 노드로 되돌려</b>
+          연결해야 합니다(다음 단계).
+        </div>
+        <div class="note">
+          <b>폼에 적은 값은 이제 <code class="val">$json</code>에 없습니다</b>
+          시트를 지나면 <code class="val">$json</code>은 <b>이번 차례 수강생의 한 행</b>(이름·소속·이메일·등록일)으로
+          바뀝니다. 폼에 적은 제목·일시·내용은 다음 단계에서
+          <code class="val">$('공지 입력 폼').first().json.제목</code>처럼 <b>폼 노드 이름으로 거슬러 올라가</b>
+          꺼냅니다. 그래서 폼 노드 이름이 정확히 <code class="val">공지 입력 폼</code>이어야 합니다.
+        </div>
+      </li>
+
+      <li><span class="step-title">공지 메일 보내기</span>
+        <code class="val">수강생마다 반복</code>의 <b><code class="val">loop</code> 출력</b> 옆 <code class="val">+</code>를 누르고
+        <code class="val">Gmail</code> → <code class="val">Send a message</code>를 고릅니다.
+        04강의 자격증명을 고르고 아래처럼 채웁니다.
+        <p>
+          <code class="val">To</code> → <code class="val">{{ $json.이메일 }}</code><br>
+          <code class="val">Subject</code> → <code class="val">[행사 안내] {{ $('공지 입력 폼').first().json.제목 }}</code><br>
+          <code class="val">Email Type</code> → <code class="val">HTML</code>
+        </p>
+        <p><code class="val">Message</code>는 표현식 모드로 바꾸고 아래를 그대로 붙여넣습니다.</p>
+<pre class="code-block">&lt;div style="font-family: 'Malgun Gothic', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #dddddd; border-radius: 8px; overflow: hidden;"&gt;
+  &lt;div style="background: #ea4b71; color: #ffffff; padding: 20px 24px; font-size: 20px; font-weight: bold;"&gt;{{ $('공지 입력 폼').first().json.제목 }}&lt;/div&gt;
+  &lt;div style="padding: 24px; color: #333333; font-size: 15px; line-height: 1.7;"&gt;
+    &lt;p&gt;{{ $json.이름.replace(/[&lt;&gt;]/g, '') }}님({{ $json.소속.replace(/[&lt;&gt;]/g, '') }}), 안녕하세요.&lt;/p&gt;
+    &lt;p style="background: #f5f5f5; padding: 12px 16px; border-radius: 6px;"&gt;&lt;b&gt;일시&lt;/b&gt; {{ $('공지 입력 폼').first().json.일시 }}&lt;/p&gt;
+    &lt;p&gt;{{ $('공지 입력 폼').first().json.내용.replace(/\n/g, '&lt;br&gt;') }}&lt;/p&gt;
+    &lt;p&gt;감사합니다.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+        <div class="note">
+          <b>이 HTML이 하는 일 (읽지 않아도 됩니다)</b>
+          맨 위 분홍 띠에 제목을 크게 넣고, 그 아래에 받는 사람 이름·소속으로 인사, 회색 상자에 일시,
+          이어서 내용을 놓는 메일 모양을 만듭니다. 색이나 글자 크기를 바꾸고 싶으면
+          <code class="val">#ea4b71</code>·<code class="val">20px</code> 같은 값만 고치면 됩니다.
+          <p>내용 줄의 <code class="val">.replace(/\n/g, '&lt;br&gt;')</code>는 폼에서 <b>Enter로 나눈 줄을
+             메일에서도 줄바꿈</b>되게 합니다. HTML 메일은 그냥 줄바꿈을 무시하기 때문입니다.</p>
+          <p>이름·소속 뒤의 <code class="val">.replace(/[&lt;&gt;]/g, '')</code>는 <b>꺾쇠 기호를 지우는</b> 안전장치입니다.
+             등록 폼은 누구나 쓸 수 있어서, 이름 칸에 HTML 태그를 넣으면 공지 메일에 가짜 링크 같은 것이
+             끼어들 수 있습니다. 꺾쇠를 지우면 태그가 그냥 글자로만 남습니다.</p>
+        </div>
+        <p>맨 아래 <code class="val">Add option</code> → <code class="val">Append n8n Attribution</code>을 추가하고 <b>끕니다.</b> 메일 끝에 붙는 n8n 홍보 문구가 빠집니다.</p>
+      </li>
+
+      <li><span class="step-title">반복으로 되돌리기</span>
+        <code class="val">공지 메일 보내기</code> 오른쪽 출력 점을 끌어다 <code class="val">수강생마다 반복</code>의
+        <b>왼쪽 입력 점</b>에 놓습니다. 캔버스에 메일 노드에서 반복 노드로 돌아가는 선이 생기면 됩니다.
+        <span class="hint">이 선이 없으면 첫 번째 수강생에게만 메일이 가고 멈춥니다.</span>
+        <div class="note tip">
+          <b>반복 노드 없이도 되긴 합니다</b>
+          n8n 노드는 원래 앞에서 넘어온 <b>항목마다 한 번씩</b> 실행되므로, 시트 노드 뒤에 Gmail을 바로 붙여도
+          수강생마다 따로 메일이 갑니다. 다만 그때는 반복이 화면에 드러나지 않고 한꺼번에 처리됩니다.
+          <code class="val">Loop Over Items</code>를 쓰면 <b>한 명씩 차례로</b> 처리되는 것이 눈에 보이고,
+          나중에 메일 사이에 <code class="val">Wait</code>(잠깐 쉬기)를 끼우는 것처럼 한 명마다 할 일을 늘리기 쉽습니다.
+        </div>
+      </li>
+
+      <li><span class="step-title">이름 정리</span>
+        네 노드 이름을 <code class="val">공지 입력 폼</code> ·
+        <code class="val">수강생 리스트 불러오기</code> ·
+        <code class="val">수강생마다 반복</code> ·
+        <code class="val">공지 메일 보내기</code>로 바꿉니다.
+        <div class="note warn">
+          <b>이 폼 주소는 수강생에게 알려주면 안 됩니다</b>
+          주소를 아는 사람은 누구나 명단 전원에게 메일을 보낼 수 있습니다. 공지는 편집 화면에서
+          <code class="val">Execute workflow</code>를 눌러 열리는 <b>Test URL</b>로 보내고, 이 워크플로우는
+          활성화하지 않는 것을 권합니다. 꼭 활성화해야 한다면 폼 노드의
+          <code class="val">Authentication</code>을 <code class="val">Basic Auth</code>로 바꿔 아이디·비밀번호를 걸어 두세요.
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" id="verify">
+    <h2 class="sec-title">실행하고 확인하기</h2>
+    <ul class="bullets">
+      <li>처음에는 시트에 <b>본인 주소만</b> 두세 줄(이름만 다르게) 넣고 시험합니다</li>
+      <li><code class="val">Execute workflow</code> → 열린 폼에 아래처럼 적고 제출</li>
+    </ul>
+<pre class="code-block">제목: n8n 업무 자동화 설명회
+일시: 12월 10일(수) 14시, 본관 3층 대회의실
+내용: 반복 업무를 자동화하는 방법을 소개합니다.
+      노트북을 지참해 주세요.</pre>
+    <ul class="bullets">
+      <li>받은편지함에 줄 수만큼 메일이 왔는지, 인사말 이름이 각각 다른지 확인</li>
+      <li>메일이 분홍 제목 띠·회색 일시 상자가 있는 모양으로 보이고, 내용의 두 줄이 나뉘어 보이는지 확인</li>
+      <li>실행이 끝난 뒤 <code class="val">공지 메일 보내기</code> 노드에 표시된 실행 횟수가 시트 행 수와 같은지 확인</li>
+    </ul>
+    <div class="note warn">
+      <b>폼을 제출하는 순간 명단 전체에 발송됩니다</b>
+      메일은 되돌릴 수 없습니다. 실제 명단으로 보내기 전에 시트에 시험용 줄이 남아 있지 않은지,
+      제목·일시·내용에 오타가 없는지 확인하세요.
+    </div>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <ul class="bullets">
+      <li><b>시트 머리글이 매핑 칸에 안 나옴</b> — 워크시트 이름이 <code class="val">수강생 리스트</code>인지, 1행에 머리글이 있는지 확인</li>
+      <li><b>시트에 빈 칸으로 들어감</b> — 폼 항목 이름과 <code class="val">$json.</code> 뒤 이름의 철자가 같은지 확인</li>
+      <li><b>수강생이 폼을 열 수 없음</b> — 워크플로우 활성화 여부와, Test URL이 아닌 Production URL을 알려줬는지 확인</li>
+      <li><b>메일이 한 통만 감</b> — <code class="val">공지 메일 보내기</code>에서 <code class="val">수강생마다 반복</code>으로 되돌아가는 선이 있는지, <code class="val">수강생 리스트 불러오기</code>의 Filters가 비어 있는지 확인</li>
+      <li><b>메일이 한 통도 안 감</b> — 메일 노드가 <code class="val">done</code>이 아니라 <code class="val">loop</code> 출력에 붙어 있는지 확인</li>
+      <li><b>"Invalid email address"</b> — 시트 이메일 칸에 빈 줄이나 잘못된 주소가 있는지 확인</li>
+      <li><b>"Referenced node doesn't exist"</b> — 폼 노드 제목이 정확히 <code class="val">공지 입력 폼</code>인지 확인</li>
+      <li><b>메일에 HTML 태그가 글자 그대로 보임</b> — <code class="val">Email Type</code>이 <code class="val">HTML</code>인지 확인</li>
+      <li><b>내용이 한 줄로 붙어 나옴</b> — 내용 줄 끝의 <code class="val">.replace(/\n/g, '&lt;br&gt;')</code>가 빠졌는지 확인</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="quiz">
+    <h2 class="sec-title">확인 문제</h2>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q1. 시트에 세 명이 등록되어 있을 때 <code class="val">수강생마다 반복</code>(Batch Size 1)을 거친 Gmail 노드는 몇 번 실행되나요?</p>
+      <ol class="quiz-choices">
+        <li>1번 — 세 주소를 한 메일에 모아 보냄</li>
+        <li>3번 — 한 바퀴에 한 명씩</li>
+        <li>0번 — 반복이 끝난 뒤에만 실행됨</li>
+        <li>실행할 때마다 다름</li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ②</b> 반복 노드가 한 바퀴에 한 명씩 <code class="val">loop</code>로 내보내고, 메일을 보낸 뒤 되돌아와 다음 사람을 꺼냅니다. 세 바퀴를 돌면 <code class="val">done</code>으로 빠져나옵니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">단답형</span>Q2. 수강생에게 알려줘야 하는 폼 주소는 Test URL과 Production URL 중 무엇인가요?</p>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답:</b> Production URL — 워크플로우를 활성화해야 동작합니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q3. <code class="val">공지 메일 보내기</code> 노드에서 폼에 적은 제목을 꺼내는 올바른 표현식은?</p>
+      <ol class="quiz-choices">
+        <li><code class="val">{{ $json.제목 }}</code></li>
+        <li><code class="val">{{ $('공지 입력 폼').first().json.제목 }}</code></li>
+        <li><code class="val">{{ $('수강생 리스트 불러오기').first().json.제목 }}</code></li>
+        <li><code class="val">{{ 제목 }}</code></li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ②</b> 반복 노드를 지나 온 <code class="val">$json</code>에는 이번 차례 수강생의 시트 한 행만 들어 있습니다. 폼 값은 폼 노드 이름으로 거슬러 올라가 꺼냅니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="download">
+    <h2 class="sec-title">이번 실습 워크플로우 받기</h2>
+    <p>막혔다면 아래 파일을 받아 n8n에서 불러오면 이어서 진행할 수 있습니다.</p>
+    <div class="note warn">
+      <b>불러온 뒤 반드시 확인하세요</b>
+      파일에는 자격증명이 들어 있지 않습니다. 구글 시트·Gmail 노드를 열어 자격증명을 다시 고르고,
+      두 파일 모두 <code class="val">여기에_본인_시트_ID</code>를 본인 스프레드시트 ID로 바꿔야 합니다.
+      공지 메일 내용은 실행할 때 폼에 적으므로 따로 고칠 곳은 없습니다.
+    </div>
+    <a class="dl" href="../downloads/extra-student-register.json" download>
+      워크플로우 1 내려받기 <span class="dl-name">extra-student-register.json</span>
+    </a>
+    <a class="dl" href="../downloads/extra-event-notice.json" download>
+      워크플로우 2 내려받기 <span class="dl-name">extra-event-notice.json</span>
+    </a>
+  </section>
+
+  <nav class="pager">
+    <a href="../index.html">← 목차로</a>
+  </nav>
+
+</main>
+</body>
+</html>

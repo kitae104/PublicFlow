@@ -1,0 +1,84 @@
+{
+  "name": "[공무원] 추가자료 수강생 등록 폼",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "수강생 등록",
+        "formDescription": "수업을 듣는 분은 이곳에 이름, 소속, 이메일을 등록해 주세요.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "소속",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "이메일",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [0, 0],
+      "webhookId": "7c1e2b4a-5d3f-4e8a-9b6c-1a2d3e4f5a61",
+      "id": "d1x-form",
+      "name": "수강생 등록 폼"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "여기에_본인_시트_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "수강생 리스트"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "이름": "={{ $json.이름 }}",
+            "소속": "={{ $json.소속 }}",
+            "이메일": "={{ $json.이메일 }}",
+            "등록일": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "schema": [
+            { "id": "이름", "displayName": "이름", "type": "string", "display": true, "required": false, "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "소속", "displayName": "소속", "type": "string", "display": true, "required": false, "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "이메일", "displayName": "이메일", "type": "string", "display": true, "required": false, "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "등록일", "displayName": "등록일", "type": "string", "display": true, "required": false, "defaultMatch": false, "canBeUsedToMatch": true }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [220, 0],
+      "id": "d1x-sheets-append",
+      "name": "수강생 리스트에 추가"
+    }
+  ],
+  "connections": {
+    "수강생 등록 폼": {
+      "main": [
+        [{ "node": "수강생 리스트에 추가", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

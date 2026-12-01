@@ -126,7 +126,7 @@
     {
       "parameters": {
         "sendTo": "본인이메일@example.com",
-        "subject": "=[집행내역 점검] {{ $now.toFormat('yyyy-MM-dd') }}",
+        "subject": "=[집행내역 점검] {{ $now.format('yyyy-MM-dd') }}",
         "emailType": "text",
         "message": "={{ $json.text }}",
         "options": {}

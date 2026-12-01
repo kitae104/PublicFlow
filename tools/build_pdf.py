@@ -16,7 +16,7 @@ ORDER = [
                   "prep/glossary.html", "prep/security.html"]),
     ("Day 1", [f"day1/0{i}.html" for i in range(1, 9)]),
     ("Day 2", [f"day2/p{i}.html" for i in range(1, 5)]),
-    ("부록", ["extra/weather.html", "wrapup/my-workflow.html",
+    ("부록", ["extra/students.html", "extra/weather.html", "wrapup/my-workflow.html",
              "roadmap.html", "troubleshoot.html"]),
 ]
 

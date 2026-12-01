@@ -232,7 +232,7 @@
         <code class="val">Send a message</code>를 선택하고 채웁니다.
         <p>
           <code class="val">To</code> → 본인 이메일 주소<br>
-          <code class="val">Subject</code> → 표현식 모드로 <code class="val">[집행내역 점검] {{ $now.toFormat('yyyy-MM-dd') }}</code><br>
+          <code class="val">Subject</code> → 표현식 모드로 <code class="val">[집행내역 점검] {{ $now.format('yyyy-MM-dd') }}</code><br>
           <code class="val">Email Type</code> → <code class="val">Text</code><br>
           <code class="val">Message</code> → 표현식 모드로 <code class="val">{{ $json.text }}</code>
         </p>

@@ -248,7 +248,7 @@ P3의 새 개념은 이 문법 하나다.
 - 시트 읽기: `documentId` 자리표시자, `sheetName` `시트1` (읽기가 기본 동작이라 `operation`을 적지 않는다)
 - 합치기: `aggregate` `aggregateAllItemData`, `destinationFieldName` `data`
 - AI 브리핑 프롬프트 끝: `[민원 목록]\n{{ JSON.stringify($json.data) }}`
-- 메일: `sendTo` 자리표시자, `subject` `=[일일 민원 브리핑] {{ $now.toFormat('yyyy-MM-dd') }}`,
+- 메일: `sendTo` 자리표시자, `subject` `=[일일 민원 브리핑] {{ $now.format('yyyy-MM-dd') }}`,
   `emailType` `text`, `message` `={{ $json.text }}`
 - 텔레그램: `text` `=📋 일일 민원 브리핑\n\n{{ $json.text }}`
 
@@ -268,7 +268,7 @@ P3의 새 개념은 이 문법 하나다.
 - 시트 기록: `operation` `append`, `sheetName` `분류결과`, 매핑 3개
   - `민원내용` = `={{ $('민원 내용 입력').item.json.민원내용 }}`
   - `AI분류결과` = `={{ $json.text }}`
-  - `접수일시` = `={{ $now.toFormat('yyyy-MM-dd HH:mm') }}`
+  - `접수일시` = `={{ $now.format('yyyy-MM-dd HH:mm') }}`
 
 연결: 폼 → AI → 시트, Gemini →(`ai_languageModel`) AI
 
@@ -312,7 +312,7 @@ P3의 새 개념은 이 문법 하나다.
 - 합치기: P2와 같음(`aggregateAllItemData`, 결과 필드 `data`)
 - AI 프롬프트 요지: 첫 줄에 `전체 {{ $('엑셀 읽기').all().length }}건 중 {{ $json.data.length }}건`,
   끝에 `{{ JSON.stringify($json.data) }}`, "목록에 없는 내용은 지어내지 않습니다"
-- 메일: `subject` `=[집행내역 점검] {{ $now.toFormat('yyyy-MM-dd') }}`, `message` `={{ $json.text }}`
+- 메일: `subject` `=[집행내역 점검] {{ $now.format('yyyy-MM-dd') }}`, `message` `={{ $json.text }}`
 
 연결: 폼 → 엑셀 읽기 → 점검 결과 표시 → 오류만 남기기 → 한 건으로 합치기 → AI → 메일,
 Gemini →(`ai_languageModel`) AI (전부 일직선)
