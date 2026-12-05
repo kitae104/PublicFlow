@@ -71,7 +71,7 @@ DateTime이라 Luxon의 `toFormat()`도 동작하지만, n8n 표현식 문법이
 
 원본 06번의 Gemini 노드는 `parameters`가 `{"options": {}}` 뿐으로 **모델이 아예 지정되어
 있지 않다.** 1단계 준비물 페이지에서 경고한 상황이 원본에서 실제로 벌어져 있다. 06강 본문은
-모델 드롭다운을 열어 `models/gemini-2.5-flash`를 **직접 고르는 단계**를 반드시 포함한다.
+모델 드롭다운을 열어 `models/gemini-3.5-flash-lite`를 **직접 고르는 단계**를 반드시 포함한다.
 
 ### 결정 6: 07강 두 담당자 메일은 본인 주소로
 
@@ -203,7 +203,7 @@ mappingMode `defineBelow`
 - 상세 설명: {{ $json.상세설명 }}
 ```
 
-`Google Gemini Chat Model`: `modelName` = `models/gemini-2.5-flash` (**원본에는 없다.
+`Google Gemini Chat Model`: `modelName` = `models/gemini-3.5-flash-lite` (**원본에는 없다.
 반드시 넣는다.**)
 
 연결: `샘플 민원` → `AI 안내문 작성` (main), `Google Gemini Chat Model` → `AI 안내문 작성`

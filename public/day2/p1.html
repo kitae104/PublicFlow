@@ -126,7 +126,7 @@
       </li>
 
       <li><span class="step-title">Gemini 모델 붙이고 모델 이름 고르기</span>
-        아래쪽 <code class="val">+</code> → <code class="val">Google Gemini Chat Model</code> → 자격증명 재사용 → <code class="val">models/gemini-2.5-flash</code> 직접 선택
+        아래쪽 <code class="val">+</code> → <code class="val">Google Gemini Chat Model</code> → 자격증명 재사용 → <code class="val">models/gemini-3.5-flash-lite</code> 직접 선택
         <div class="note warn">
           <b>모델은 이번에도 직접 골라야 함</b> — preview 모델은 예고 없이 사라질 수 있음
         </div>
@@ -175,7 +175,7 @@
           1일차 06강의 프롬프트와 같은 원리입니다.
         </div>
         <p>아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code>에서 <code class="val">Google Gemini Chat Model</code>을 달고,
-           <code class="val">models/gemini-2.5-flash</code>를 직접 고릅니다. 이 노드의 이름은 자동으로
+           <code class="val">models/gemini-3.5-flash-lite</code>를 직접 고릅니다. 이 노드의 이름은 자동으로
            <code class="val">Google Gemini Chat Model1</code>이 됩니다. 그대로 두세요.</p>
         <p>실행 후 OUTPUT을 보면 <code class="val">output</code> 아래에 네 개 값이 나옵니다. <code class="val">제출기한</code>이 <code class="val">2026-12-18</code>인지 확인하세요.</p>
         <figure class="capture" id="fig-d2-p1-6">
@@ -250,7 +250,7 @@
     <ul class="bullets">
       <li><b>파일을 찾을 수 없다는 오류</b> — <code class="val">Input Binary Field</code> 값과 폼 필드 이름 확인(왼쪽 INPUT 패널 참고)</li>
       <li><b>요약이 텅 빔</b> — 스캔본 PDF는 글자 추출 불가, 워드/한글에서 만든 PDF로 재시도</li>
-      <li><b>모델을 못 찾는다는 오류</b> — <code class="val">models/gemini-2.5-flash</code> 직접 선택, 자격증명 확인</li>
+      <li><b>모델을 못 찾는다는 오류</b> — <code class="val">models/gemini-3.5-flash-lite</code> 직접 선택, 자격증명 확인</li>
       <li><b>텔레그램만 빨간색</b> — <code class="val">Chat ID</code> 숫자 확인, 봇에게 먼저 말 걸었는지 확인</li>
       <li><b>계속 기다림</b> — 30초 정도는 정상, 오래 걸리면 멈춘 노드 확인</li>
       <li><b>캘린더에 일정이 안 생김</b> — <code class="val">기한 추출</code> OUTPUT의 <code class="val">제출기한</code>이 <code class="val">2026-12-18</code>처럼 <b>YYYY-MM-DD</b>인지 확인(다른 모양이면 Description에 형식을 다시 강조)</li>

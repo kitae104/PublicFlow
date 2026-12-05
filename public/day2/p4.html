@@ -437,7 +437,7 @@ return [{
 &lt;h3&gt;1. 핵심 결과 요약&lt;/h3&gt;
 &lt;p&gt;...&lt;/p&gt;</pre>
         <p>아래쪽 <code class="val">+</code> → <code class="val">Google Gemini Chat Model</code> →
-           1일차에 만든 자격증명 재사용 → <code class="val">models/gemini-2.5-flash</code>
+           1일차에 만든 자격증명 재사용 → <code class="val">models/gemini-3.5-flash-lite</code>
            직접 선택.</p>
         <div class="note warn">
           <b>모델은 반드시 직접 골라서 지정하세요</b> — <code class="val">preview</code>가 붙은
@@ -586,7 +586,7 @@ return [{ json: { emailHtml, subject } }];</pre>
       <li><b>Google Sheets 노드에 빨간 경고</b> — 자격증명·Document·Sheet 이름 순서로 확인</li>
       <li><b>통계가 전부 0건으로 나옴</b> — <code class="val">실습 설정</code>의 <code class="val">reportDays</code>를 <code class="val">0</code>으로 바꾸고, Google Sheets에 실제 응답이 있는지 확인</li>
       <li><b>특정 항목만 값이 비어 있음</b> — Google Form 질문 이름과 Google Sheets 열 머리글 철자가 정확히 같은지 확인(4단계 "중요 안내" 참고)</li>
-      <li><b>Gemini 노드가 실행되지 않음</b> — 자격증명 재연결 여부, 모델 목록에서 <code class="val">models/gemini-2.5-flash</code>를 직접 골랐는지, 할당량 초과라면 <code class="val">models/gemini-2.5-flash-lite</code>로 교체</li>
+      <li><b>Gemini 노드가 실행되지 않음</b> — 자격증명 재연결 여부, 모델 목록에서 <code class="val">models/gemini-3.5-flash-lite</code>를 직접 골랐는지, 할당량 초과라면 <code class="val">models/gemini-3.1-flash-lite</code>로 교체</li>
       <li><b>Gmail 노드 오류 또는 메일 서식이 깨짐</b> — Gmail 자격증명, <code class="val">reportEmail</code> 값, <code class="val">Email Type</code>이 <code class="val">HTML</code>인지 확인</li>
       <li><b>Form에는 응답이 쌓이는데 n8n에서는 안 보임</b> — Form이 연결된 Spreadsheet와 <code class="val">실습 설정</code>의 <code class="val">spreadsheetUrl</code>이 같은 문서인지 확인(사본을 따로 만들었다면 다른 문서일 수 있음)</li>
       <li><b>Apps Script 실행 시 "Google에서 확인하지 않은 앱"</b> — 본인이 작성한 스크립트가 맞다면 <code class="val">고급</code> → <code class="val">프로젝트로 이동</code> → <code class="val">허용</code></li>
