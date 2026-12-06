@@ -77,7 +77,7 @@
         </div>
         <div class="note warn">
           <b>질문 이름은 반드시 아래와 똑같이 — 뒤 단계 전부가 이 이름에 의존합니다</b>
-          Google Form의 질문 제목은 Google Sheets에 연결되는 순간 그대로 <b>열 머리글</b>이 되고, n8n의 통계 집계 Code 노드는 이 머리글 이름을 그대로 코드에 써서 값을 찾습니다. 철자가 하나라도 다르면(띄어쓰기 포함) 그 항목만 조용히 계산에서 빠집니다.
+          Google Form의 질문 제목은 Google Sheets에 연결되는 순간 그대로 <b>열 머리글</b>이 되고, n8n의 통계 집계 Code 노드는 이 머리글 이름을 그대로 코드에 써서 값을 찾습니다. 철자가 하나라도 다르면 그 항목만 조용히 계산에서 빠집니다. 질문 앞에 <code class="val">3. 전체 만족도</code>처럼 번호를 붙이거나 앞뒤에 띄어쓰기가 들어간 것은 Code 노드가 알아서 정리하므로 괜찮지만, 낱말 자체는 아래와 똑같아야 합니다.
           <p><code class="val">타임스탬프</code> · <code class="val">연령대</code> · <code class="val">이용한 행정 서비스</code> ·
              <code class="val">전체 만족도</code> · <code class="val">처리 속도 만족도</code> · <code class="val">직원 친절도</code> ·
              <code class="val">다시 이용할 의향</code> · <code class="val">개선이 필요한 사항</code></p>
@@ -338,37 +338,67 @@
 <pre class="code-block">const days = Number($('실습 설정').first().json.reportDays) || 0;
 const cutoff = days &gt; 0 ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
 
+// 열 머리글 정리: "3. 전체 만족도", " 전체 만족도 " → "전체 만족도"
+const clean = (s) =&gt; String(s).normalize('NFC').replace(/^\s*\d+\s*[.)]\s*/, '').replace(/\s+/g, ' ').trim();
+const get = (row, name) =&gt; {
+  const key = Object.keys(row).find((k) =&gt; clean(k) === name);
+  return key === undefined ? '' : row[key];
+};
+
+// 타임스탬프 읽기: "2026. 12. 6 오후 10:49:24", "2026/09/15 오후 4:20:11", "9/15/2026 16:07:32" 모두 처리(한국 시간 기준)
+const parseTime = (value) =&gt; {
+  const s = String(value || '').trim();
+  let m = s.match(/(\d{4})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{1,2})\.?\s*(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+  let y, mo, d;
+  if (m) {
+    [y, mo, d] = [m[1], m[2], m[3]];
+  } else {
+    m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+    if (!m) return new Date(s).getTime();
+    [mo, d, y] = [m[1], m[2], m[3]];
+  }
+  const ampm = m[4] || '';
+  let h = Number(m[5]);
+  if (/오후|PM/i.test(ampm) &amp;&amp; h &lt; 12) h += 12;
+  if (/오전|AM/i.test(ampm) &amp;&amp; h === 12) h = 0;
+  return Date.UTC(Number(y), Number(mo) - 1, Number(d), h - 9, Number(m[6]), Number(m[7] || 0));
+};
+
 const rows = $input.all()
   .map((item) =&gt; item.json)
   .filter((row) =&gt; {
     if (!cutoff) return true;
-    const ts = new Date(row['타임스탬프']).getTime();
+    const ts = parseTime(get(row, '타임스탬프') || get(row, 'Timestamp'));
     return !Number.isNaN(ts) &amp;&amp; ts &gt;= cutoff;
   });
 
 const total = rows.length;
 
-const avg = (key) =&gt; {
-  const nums = rows.map((r) =&gt; Number(r[key])).filter((n) =&gt; !Number.isNaN(n));
+const avg = (name) =&gt; {
+  const nums = rows
+    .map((r) =&gt; get(r, name))
+    .filter((v) =&gt; v !== '' &amp;&amp; v !== null)
+    .map(Number)
+    .filter((n) =&gt; !Number.isNaN(n));
   if (nums.length === 0) return 0;
   return Math.round((nums.reduce((a, b) =&gt; a + b, 0) / nums.length) * 10) / 10;
 };
 
-const countBy = (key) =&gt; {
+const countBy = (name) =&gt; {
   const counts = {};
   for (const r of rows) {
-    const v = r[key] || '미응답';
+    const v = String(get(r, name)).trim() || '미응답';
     counts[v] = (counts[v] || 0) + 1;
   }
-  return Object.entries(counts).map(([name, count]) =&gt; ({
-    name,
+  return Object.entries(counts).map(([label, count]) =&gt; ({
+    name: label,
     count,
     percent: total &gt; 0 ? Math.round((count / total) * 1000) / 10 : 0,
   }));
 };
 
 const opinions = rows
-  .map((r) =&gt; (r['개선이 필요한 사항'] || '').trim())
+  .map((r) =&gt; String(get(r, '개선이 필요한 사항')).trim())
   .filter((s) =&gt; s.length &gt; 0);
 
 return [{
@@ -388,7 +418,9 @@ return [{
           <b>이 코드가 하는 일 (읽지 않아도 됩니다)</b>
           맨 위에서 <code class="val">실습 설정</code> 노드의 <code class="val">reportDays</code>
           값을 보고 <code class="val">타임스탬프</code>가 그 기간 안에 있는 응답만 남깁니다
-          (0이면 전부 통과). 그다음 총 응답자 수, 네 가지 만족도 평균, 연령대·서비스별
+          (0이면 전부 통과). 열 머리글 앞의 번호(<code class="val">1.</code>)·띄어쓰기는 떼고 비교하고,
+          <code class="val">2026. 12. 6 오후 10:49:24</code>처럼 구글 시트가 한국어로 적는 타임스탬프도 읽을 수 있게 처리합니다.
+          그다음 총 응답자 수, 네 가지 만족도 평균(빈 칸은 0점이 아니라 계산에서 제외), 연령대·서비스별
           응답 수와 비율, 빈칸이 아닌 서술형 의견 목록을 계산해 하나의 결과로 묶어
           돌려줍니다.
         </div>
@@ -579,7 +611,7 @@ return [{ json: { emailHtml, subject } }];</pre>
     <ul class="bullets">
       <li><b>Google Sheets 노드에 빨간 경고</b> — 자격증명·Document·Sheet 이름 순서로 확인</li>
       <li><b>통계가 전부 0건으로 나옴</b> — <code class="val">실습 설정</code>의 <code class="val">reportDays</code>를 <code class="val">0</code>으로 바꾸고, Google Sheets에 실제 응답이 있는지 확인</li>
-      <li><b>특정 항목만 값이 비어 있음</b> — Google Form 질문 이름과 Google Sheets 열 머리글 철자가 정확히 같은지 확인(4단계 "중요 안내" 참고)</li>
+      <li><b>평균이 0, 분포가 전부 "미응답"으로 나옴</b> — <code class="val">통계 집계</code> 노드에 이 페이지의 최신 코드를 다시 붙여넣었는지 확인. 그래도 같다면 Google Form 질문 이름(번호 제외)과 코드 속 이름의 낱말이 정확히 같은지 확인(1단계 "질문 이름" 안내 참고)</li>
       <li><b>Gemini 노드가 실행되지 않음</b> — 자격증명 재연결 여부, 모델 목록에서 <code class="val">models/gemini-3.5-flash-lite</code>를 직접 골랐는지, 할당량 초과라면 <code class="val">models/gemini-3.1-flash-lite</code>로 교체</li>
       <li><b>Gmail 노드 오류 또는 메일 서식이 깨짐</b> — Gmail 자격증명, <code class="val">reportEmail</code> 값, <code class="val">Email Type</code>이 <code class="val">HTML</code>인지 확인</li>
       <li><b>Form에는 응답이 쌓이는데 n8n에서는 안 보임</b> — Form이 연결된 Spreadsheet와 <code class="val">실습 설정</code>의 <code class="val">spreadsheetUrl</code>이 같은 문서인지 확인(사본을 따로 만들었다면 다른 문서일 수 있음)</li>
