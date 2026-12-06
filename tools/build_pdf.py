@@ -1,7 +1,8 @@
 """public/ 의 강의 HTML 을 인쇄용 교재 PDF 한 권으로 묶는다.
-사용: python tools/build_pdf.py   → print/PublicFlow_교재.pdf
+사용: python tools/build_pdf.py   → print/공무원을 위한 n8n(업무 자동화 실습 교재).pdf
+      (같은 파일을 public/downloads/n8n-textbook.pdf 로도 복사)
 """
-import re, sys, io
+import re, sys, io, shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
@@ -9,7 +10,8 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
-OUT = ROOT / "print" / "PublicFlow_교재.pdf"
+OUT = ROOT / "print" / "공무원을 위한 n8n(업무 자동화 실습 교재).pdf"
+WEB = PUB / "downloads" / "n8n-textbook.pdf"  # 홈 화면 바닥글의 내려받기 링크
 
 ORDER = [
     ("사전 준비", ["prep/n8n-setup.html", "prep/day1.html", "prep/day2.html",
@@ -85,7 +87,8 @@ def main():
         # 표지
         pg.set_content("""<html><body style="font-family:'Malgun Gothic',sans-serif;text-align:center;padding-top:80mm">
         <h1 style="font-size:36pt;margin:0">공무원을 위한 n8n</h1>
-        <p style="font-size:18pt;color:#444">업무 자동화 실습 교재</p></body></html>""")
+        <p style="font-size:18pt;color:#444">업무 자동화 실습 교재</p>
+        <p style="font-size:12pt;color:#666;margin-top:120mm">문의 kkt@inhatc.ac.kr</p></body></html>""")
         cover = PdfReader(io.BytesIO(pg.pdf(format="A4")))
 
         # 목차: 쪽수를 먼저 가늠(자리표시)하고 실제 번호로 다시 그린다
@@ -129,6 +132,7 @@ def main():
                             str(i), fontsize=9, fontname="helv", align=1, color=(.4, .4, .4))
     OUT.parent.mkdir(exist_ok=True)
     doc.save(OUT, garbage=3, deflate=True)
+    shutil.copyfile(OUT, WEB)
     print("완료:", OUT, f"{len(doc)}쪽", f"{OUT.stat().st_size/1e6:.1f}MB")
 
 if __name__ == "__main__":
