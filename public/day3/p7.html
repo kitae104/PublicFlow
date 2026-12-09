@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>P7 회의 녹음 → 회의록 자동 작성 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 3일차 › P7</nav>
+
+  <header class="page-head">
+    <h1>P7 회의 녹음 → 회의록 자동 작성</h1>
+    <p class="sub">녹음 파일을 올리면 회의록은 메일로, 할 일은 구글 시트로 정리됩니다</p>
+  </header>
+
+  <section class="sec" id="why">
+    <h2 class="sec-title">왜 이게 필요한가</h2>
+    <ul class="bullets">
+      <li>회의가 끝나면 막내가 녹음을 다시 들으며 회의록을 쓰는 데 회의 시간만큼 또 걸림</li>
+      <li>정작 중요한 건 <b>누가 언제까지 무엇을 하기로 했는지</b>인데, 회의록 속 문장에 묻혀 놓치기 쉬움</li>
+      <li>해결: 녹음 파일을 폼에 올리면 AI가 받아 적고 → 안건·결정 사항·할 일 형식의 <b>회의록 초안</b>이 메일로 오고 → <b>할 일은 한 줄씩</b> 구글 시트에 쌓임</li>
+    </ul>
+    <div class="note tip">
+      <b>새로 배우는 것</b>
+      ① <b>음성을 글자로</b> 바꾸는 <code class="val">OpenAI</code> 노드의 <code class="val">Transcribe a Recording</code><br>
+      ② AI가 돌려준 <b>목록 하나를 여러 줄로</b> 나누는 <code class="val">Split Out</code>
+    </div>
+    <div class="note warn">
+      <b>회의록은 초안입니다</b>
+      AI 받아쓰기는 사람 이름·숫자를 잘못 들을 수 있습니다. 결재 전에 반드시 녹음과 대조하세요.
+      또 녹음 파일이 외부 서비스(OpenAI)로 전송되므로, <b>비공개·민감한 회의</b>는 기관 보안 지침을 먼저 확인하세요.
+    </div>
+  </section>
+
+  <section class="sec" id="goal">
+    <h2 class="sec-title">이번 시간에 만들 것</h2>
+    <p>폼에 녹음 파일을 올리면 받아쓰기한 글을 두 갈래로 보내는 워크플로우입니다. P1에서 써 본 <b>부챗살 구조</b>입니다.</p>
+    <ul class="bullets">
+      <li><b>위 갈래</b> — <code class="val">회의록 정리</code>(AI) → <code class="val">회의록 메일</code>(Gmail)</li>
+      <li><b>아래 갈래</b> — <code class="val">할 일 추출</code>(AI) → <code class="val">할 일 나누기</code> → <code class="val">할 일 시트 기록</code>(구글 시트)</li>
+    </ul>
+    <p>연습용 녹음은 <b>가상의 주간 업무회의</b>(약 2분)입니다. 팀장 한 명과 주무관 두 명이 연말 음악회 준비·예산·홍보를 이야기하고,
+       마감일과 담당자가 분명한 할 일이 <b>네 개</b> 나옵니다. Windows 음성 합성으로 만든 소리라서 목소리가 조금 기계적입니다.</p>
+    <a class="dl" href="../downloads/day3-p7-sample.wav" download>
+      연습용 회의 녹음 내려받기 <span class="dl-name">day3-p7-sample.wav</span>
+    </a>
+    <div class="note">
+      <b>내 목소리로 해 봐도 됩니다</b>
+      Windows의 <code class="val">녹음기</code> 앱(시작 메뉴에서 "녹음기" 검색)이나 휴대폰 음성 녹음 앱으로 1분 정도
+      "○○ 주무관은 금요일까지 ○○를 하기로 했습니다" 같은 말을 녹음해 쓰세요. 녹음기는 <code class="val">.m4a</code>로 저장하므로 그대로 올릴 수 있습니다.
+    </div>
+    <div class="note warn">
+      <b>준비물</b>
+      OpenAI 자격증명(<code class="val">OpenAI account</code>), Gmail 자격증명, 1일차 03강의 구글 시트. 시트에는 이번에 탭을 하나 더 만듭니다(7단계).
+    </div>
+    <figure class="capture" id="fig-d3-p7-1">
+      <div class="capture-cap">[그림 P7-1] 완성 — <code class="val">음성 받아쓰기</code>에서 선이 두 갈래로 나뉘고, AI 노드 두 개 아래에 각각 <code class="val">OpenAI Chat Model</code>이 매달린 모습</div>
+      <div class="capture-guide">촬영 안내: 완성된 P7 캔버스 전체를 실행이 끝난 상태로. 위 갈래(회의록 정리→회의록 메일)와 아래 갈래(할 일 추출→할 일 나누기→할 일 시트 기록, "4 items" 표시)가 모두 보이게</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="steps">
+    <h2 class="sec-title">따라하기</h2>
+    <ol class="steps">
+      <li><span class="step-title">새 워크플로우와 폼 트리거</span>
+        이름을 <code class="val">P7 회의록 자동 작성</code>으로 짓고, 빈 캔버스 <code class="val">+</code> → <code class="val">On form submission</code>
+        <p>
+          <code class="val">Form Title</code> → <code class="val">회의록 자동 작성</code><br>
+          <code class="val">Form Description</code> → <code class="val">회의 녹음 파일을 올리면 AI가 받아 적어 회의록을 메일로 보내고, 할 일은 구글 시트에 정리합니다.</code>
+        </p>
+        <p>노드 이름을 바로 <code class="val">녹음 파일 업로드 폼</code>으로 바꿔 둡니다(<code class="val">F2</code>). 뒤 단계의 식에서 이 이름을 부릅니다.</p>
+      </li>
+
+      <li><span class="step-title">입력 칸 두 개 만들기</span>
+        <p>첫 번째 칸 — <code class="val">Label</code> → <code class="val">회의명</code>, <code class="val">Element Type</code> → <code class="val">Text</code>,
+           <code class="val">Placeholder</code> → <code class="val">예: 문화예술팀 주간 업무회의</code>, <code class="val">Required Field</code> → 켬</p>
+        <p><code class="val">Add Form Element</code>로 두 번째 칸 —<br>
+          <code class="val">Label</code> → <code class="val">AUDIO</code><br>
+          <code class="val">Element Type</code> → <code class="val">File</code><br>
+          <code class="val">Multiple Files</code> → 끔<br>
+          <code class="val">Accepted File Types</code> → <code class="val">.mp3,.m4a,.wav,.webm</code><br>
+          <code class="val">Required Field</code> → 켬
+        </p>
+        <div class="note warn">
+          <b>파일 칸 이름은 영문 <code class="val">AUDIO</code>로</b> — P1에서 배운 것처럼 파일 칸의 이름이 그대로 바이너리 이름이 됩니다. 한글로 지으면 밑줄로 깨집니다.
+        </div>
+        <figure class="capture" id="fig-d3-p7-2">
+          <div class="capture-cap">[그림 P7-2] <code class="val">회의명</code>(Text)과 <code class="val">AUDIO</code>(File) 두 칸을 채운 폼 트리거 설정</div>
+          <div class="capture-guide">촬영 안내: 폼 트리거 설정창에서 두 번째 칸(AUDIO)을 펼쳐 Element Type·Multiple Files 끔·Accepted File Types가 보이고, 위에 회의명 칸이 접혀 보이는 상태</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">녹음을 글자로 받아쓰기</span>
+        <code class="val">+</code> → <code class="val">OpenAI</code> → <code class="val">Transcribe a Recording</code>(Audio 아래에 있음)
+        <p>
+          <code class="val">Credential</code> → <code class="val">OpenAI account</code><br>
+          <code class="val">Input Data Field Name</code> → <code class="val">AUDIO</code>(기본값 <code class="val">data</code> 지우고 입력)<br>
+          <code class="val">Add Option</code> → <code class="val">Language of the Audio File</code> → <code class="val">ko</code>
+        </p>
+        <p>노드 이름을 <code class="val">음성 받아쓰기</code>로 바꿉니다.</p>
+        <p>여기까지 <code class="val">Execute workflow</code> → 폼에 회의명을 적고 <code class="val">day3-p7-sample.wav</code>를 올립니다.
+           OUTPUT에 <code class="val">text</code> 하나가 나오고 회의 내용이 글자로 들어 있으면 성공입니다.</p>
+        <div class="note">
+          <b>크기 제한과 비용</b>
+          한 번에 보낼 수 있는 녹음은 <b>25MB까지</b>입니다. 휴대폰 녹음(m4a)은 보통 수십 분 분량까지 들어가지만, wav는 훨씬 커서 금방 넘습니다.
+          비용은 분 단위로 매겨지며 연습용 2분 녹음은 몇십 원 수준입니다.
+        </div>
+        <figure class="capture" id="fig-d3-p7-3">
+          <div class="capture-cap">[그림 P7-3] <code class="val">음성 받아쓰기</code> 설정과 OUTPUT — <code class="val">text</code>에 회의 내용이 글자로 나온 모습</div>
+          <div class="capture-guide">촬영 안내: OpenAI 노드 설정창. 왼쪽에 Resource Audio·Operation Transcribe·Input Data Field Name AUDIO·Language ko, 오른쪽 OUTPUT JSON에 text 앞부분이 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">회의록 형식으로 정리하기 — 위 갈래</span>
+        <code class="val">+</code> → <code class="val">Basic LLM Chain</code> → <code class="val">Source for Prompt</code> → <code class="val">Define below</code>, <code class="val">Prompt</code>를 표현식 모드로:
+<pre class="code-block">당신은 공공기관의 회의록 작성 담당자입니다. 아래 회의 녹음을 받아 적은 글로 회의록을 작성하세요.
+
+[작성 형식]
+1. 회의명: {{ $('녹음 파일 업로드 폼').first().json.회의명 }}
+2. 일시: 녹음에서 말한 날짜와 시각. 없으면 '녹음에 언급 없음'
+3. 참석자(추정): 녹음에서 이름이나 직위가 불린 사람
+4. 안건별 논의 내용: 안건마다 2~3줄
+5. 결정 사항
+6. 할 일: '할 일 | 담당자 | 기한' 형식으로 한 줄에 하나씩
+
+[주의]
+- 녹음에 없는 내용은 절대 지어내지 마세요.
+- 잘 들리지 않았거나 확실하지 않은 부분은 '(확인 필요)'라고 적으세요.
+- 꾸밈말 없이 보고서 말투로 간결하게 쓰세요.
+
+[녹음 받아쓰기]
+{{ $json.text }}</pre>
+        <p>아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code> → <code class="val">OpenAI Chat Model</code> → <code class="val">gpt-5-mini</code> 확인. 노드 이름은 <code class="val">회의록 정리</code>.</p>
+        <div class="note">
+          <b>회의명은 왜 <code class="val">$json</code>이 아닌가요?</b>
+          바로 앞 노드(<code class="val">음성 받아쓰기</code>)의 OUTPUT에는 <code class="val">text</code>만 있습니다. 폼에서 적은 회의명은
+          <code class="val">$('녹음 파일 업로드 폼')</code>으로 <b>폼 노드를 이름으로 불러</b> 가져옵니다. 폼 제출은 한 번에 하나이므로 <code class="val">.first()</code>를 씁니다.
+        </div>
+      </li>
+
+      <li><span class="step-title">회의록 메일 보내기</span>
+        <code class="val">회의록 정리</code> 오른쪽 <code class="val">+</code> → <code class="val">Gmail</code> → <code class="val">Send a message</code>, 1일차 자격증명 재사용
+        <p>
+          <code class="val">To</code> → 본인 메일 주소<br>
+          <code class="val">Subject</code> → 표현식 모드로 <code class="val">[회의록] {{ $('녹음 파일 업로드 폼').first().json.회의명 }}</code><br>
+          <code class="val">Email Type</code> → <code class="val">Text</code><br>
+          <code class="val">Message</code> → 표현식 모드로
+        </p>
+<pre class="code-block">{{ $json.text }}
+
+※ AI가 녹음을 받아 적어 만든 초안입니다. 원 녹음과 대조한 뒤 사용하세요.</pre>
+        <p><code class="val">Add option</code> → <code class="val">Append n8n Attribution</code> → 끔. 노드 이름은 <code class="val">회의록 메일</code>.</p>
+      </li>
+
+      <li><span class="step-title">할 일만 목록으로 뽑기 — 아래 갈래</span>
+        <code class="val">음성 받아쓰기</code> 오른쪽 끝 점을 잡고 빈 곳으로 끌어 <code class="val">Information Extractor</code>를 고릅니다(선이 하나 더 생김).
+        <p><code class="val">Text</code> → 표현식 모드로:</p>
+<pre class="code-block">다음은 회의 녹음을 받아 적은 글입니다. 회의에서 누군가 맡기로 한 할 일을 빠짐없이 모두 찾아 할일목록에 하나씩 넣으세요.
+- 할일: 무엇을 하는지 한 줄로
+- 담당자: 맡은 사람 이름. 녹음에 없으면 빈 값
+- 기한: YYYY-MM-DD 형식. 연도를 말하지 않았으면 {{ $now.format('yyyy') }}년으로. 기한이 없으면 빈 값
+- 녹음에 없는 할 일은 지어내지 마세요.
+
+[녹음 받아쓰기]
+{{ $json.text }}</pre>
+        <p><code class="val">Schema Type</code> → <code class="val">Generate From JSON Example</code>, <code class="val">JSON Example</code>에 아래를 붙여넣기:</p>
+<pre class="code-block">{
+  "할일목록": [
+    {
+      "할일": "음향 업체 계약 마무리",
+      "담당자": "이서연",
+      "기한": "2026-12-16"
+    }
+  ]
+}</pre>
+        <p><code class="val">Model</code> 자리 <code class="val">+</code> → <code class="val">OpenAI Chat Model</code>(이름이 자동으로 <code class="val">OpenAI Chat Model1</code>이 됨, 그대로 둠). 노드 이름은 <code class="val">할 일 추출</code>.</p>
+        <div class="note">
+          <b>왜 P1·P6과 다른 방식을 쓰나요?</b>
+          <code class="val">Information Extractor</code>는 실행할 때마다 <b>결과를 하나</b>만 돌려줍니다. P1·P6처럼 공문 한 장에서 값 네 개를 뽑을 때는
+          <code class="val">From Attribute Descriptions</code>로 충분했지만, 회의 한 번에는 할 일이 <b>여러 개</b> 나옵니다.
+          그래서 "<code class="val">할일목록</code>이라는 <b>목록</b> 안에 할 일이 여러 개 들어 있는 모양"을 <b>예시로 보여 주고</b>
+          그 모양대로 채우게 합니다. 예시의 값(음향 업체…)은 모양을 알려 줄 뿐 결과에 그대로 나오지 않습니다.
+          설명을 적을 칸이 없으므로 지시는 <code class="val">Text</code> 앞부분에 적었습니다.
+        </div>
+        <figure class="capture" id="fig-d3-p7-4">
+          <div class="capture-cap">[그림 P7-4] <code class="val">할 일 추출</code> OUTPUT — <code class="val">output</code> 안의 <code class="val">할일목록</code>에 할 일 네 개가 들어 있는 모습</div>
+          <div class="capture-guide">촬영 안내: Information Extractor 실행 후 OUTPUT JSON 보기. 1 item 안에 output.할일목록 배열과 네 개의 {할일, 담당자, 기한}이 펼쳐져 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">목록을 한 줄씩 나누기</span>
+        <code class="val">할 일 추출</code> 오른쪽 <code class="val">+</code> → <code class="val">Split Out</code>
+        <p><code class="val">Fields To Split Out</code> → <code class="val">output.할일목록</code> (노드 이름은 <code class="val">할 일 나누기</code>)</p>
+        <p>실행해 보면 INPUT은 <code class="val">1 item</code>, OUTPUT은 <code class="val">4 items</code>입니다. 각 항목에 <code class="val">할일</code>·<code class="val">담당자</code>·<code class="val">기한</code>이 바로 들어 있습니다.</p>
+        <div class="note tip">
+          <b>P6과 반대 방향입니다</b>
+          P6의 <code class="val">Convert to File</code>은 여러 줄 → 하나로 <b>모았고</b>, <code class="val">Split Out</code>은 하나 안의 목록 → 여러 줄로 <b>나눕니다</b>.
+          줄이 나뉘면 다음 시트 노드가 줄마다 한 번씩 돌아 행이 네 개 생깁니다.
+        </div>
+        <figure class="capture" id="fig-d3-p7-5">
+          <div class="capture-cap">[그림 P7-5] <code class="val">할 일 나누기</code> — INPUT 1 item, OUTPUT 4 items(Table 보기)</div>
+          <div class="capture-guide">촬영 안내: Split Out 설정창. Fields To Split Out에 output.할일목록, 오른쪽 OUTPUT Table에 할일·담당자·기한 세 열 네 줄이 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">시트에 할일목록 탭 만들고 기록하기</span>
+        <p>1일차 03강의 구글 시트에서 아래쪽 <code class="val">+</code>로 탭을 추가하고 이름을 <code class="val">할일목록</code>으로 바꾼 뒤, 1행에 머리글 다섯 개를 적습니다.</p>
+        <p><code class="val">회의명</code> · <code class="val">할일</code> · <code class="val">담당자</code> · <code class="val">기한</code> · <code class="val">등록일</code></p>
+        <p>n8n으로 돌아와 <code class="val">할 일 나누기</code> 오른쪽 <code class="val">+</code> → <code class="val">Google Sheets</code> → <code class="val">Append row in sheet</code></p>
+        <p>
+          <code class="val">Document</code> → 1일차 시트, <code class="val">Sheet</code> → <code class="val">할일목록</code><br>
+          <code class="val">Mapping Column Mode</code> → <code class="val">Map Each Column Manually</code>
+        </p>
+        <p>
+          <code class="val">회의명</code> → <code class="val">{{ $('녹음 파일 업로드 폼').first().json.회의명 }}</code><br>
+          <code class="val">할일</code> → <code class="val">{{ $json.할일 }}</code><br>
+          <code class="val">담당자</code> → <code class="val">{{ $json.담당자 }}</code><br>
+          <code class="val">기한</code> → <code class="val">{{ $json.기한 }}</code><br>
+          <code class="val">등록일</code> → <code class="val">{{ $now.format('yyyy-MM-dd') }}</code>
+        </p>
+        <p>노드 이름은 <code class="val">할 일 시트 기록</code>.</p>
+        <span class="hint">머리글이 목록에 안 보이면 시트에서 탭 이름과 1행을 다시 확인한 뒤 <code class="val">Sheet</code>를 한 번 다시 고르세요.</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" id="verify">
+    <h2 class="sec-title">실행하고 확인하기</h2>
+    <ul class="bullets">
+      <li><code class="val">Execute workflow</code> → 폼에 <code class="val">문화예술팀 주간 업무회의</code>를 적고 <code class="val">day3-p7-sample.wav</code> 업로드</li>
+      <li>30초~1분 뒤 메일함에 <code class="val">[회의록] 문화예술팀 주간 업무회의</code> 도착 — 안건(음악회 준비·예산·홍보), 결정 사항(12월 23일 예정대로 진행), 다음 회의(12월 21일)가 들어 있으면 위 갈래 성공</li>
+      <li>시트 <code class="val">할일목록</code> 탭에 네 줄이 생기면 아래 갈래 성공</li>
+    </ul>
+    <p>
+      음향 업체 계약 마무리 · 이서연 · <code class="val">2026-12-16</code><br>
+      예비비 사용 신청 · 박지훈 · <code class="val">2026-12-17</code><br>
+      홍보 포스터 누리집·SNS 게시 · 박지훈 · <code class="val">2026-12-18</code><br>
+      포스터 시안 검토 · 팀장 · <code class="val">2026-12-15</code>
+    </p>
+    <div class="note tip">
+      <b>지어내지 않았는지 보세요</b>
+      녹음에서 팀장의 <b>이름은 한 번도 나오지 않습니다</b>. 담당자가 <code class="val">팀장</code>으로 적혔다면 AI가 지시대로 없는 이름을 지어내지 않은 것입니다.
+      "주차 안내"는 결정되지 않고 다음 회의로 미뤄졌으므로 할 일에 들어가지 않거나 <code class="val">(확인 필요)</code>로 나오는 것이 맞습니다.
+      할 일 문구는 실행할 때마다 조금씩 달라질 수 있습니다.
+    </div>
+    <figure class="capture" id="fig-d3-p7-6">
+      <div class="capture-cap">[그림 P7-6] 결과 — 받은 회의록 메일(왼쪽)과 시트 <code class="val">할일목록</code> 탭의 네 줄(오른쪽)</div>
+      <div class="capture-guide">촬영 안내: Gmail에서 연 회의록 메일 본문(안건·결정 사항·할 일)과, 구글 시트 할일목록 탭에 다섯 열 네 줄이 기록된 화면을 나란히(또는 두 장을 이어 붙여)</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <ul class="bullets">
+      <li><b><code class="val">음성 받아쓰기</code>에서 바이너리를 찾을 수 없다는 오류</b> — <code class="val">Input Data Field Name</code>이 폼의 파일 칸 이름과 다름. 노드를 열어 왼쪽 INPUT의 <code class="val">Binary</code> 탭에 보이는 이름(<code class="val">AUDIO</code>)을 그대로 적으세요</li>
+      <li><b>파일 형식 오류(Invalid file format)</b> — <code class="val">.hwp</code>·<code class="val">.aac</code>·<code class="val">.3gp</code> 등은 안 됩니다. mp3·m4a·wav·webm으로 저장하거나 바꿔서 올리세요. 폼에서 아예 고를 수 없다면 <code class="val">Accepted File Types</code>에 막힌 것입니다</li>
+      <li><b>파일이 너무 크다는 오류</b> — 25MB 초과. 녹음을 나누거나 m4a·mp3로 저장하세요(wav가 가장 큽니다)</li>
+      <li><b><code class="val">429</code> / <code class="val">insufficient_quota</code></b> — OpenAI 크레딧이 없거나 사용 한도에 걸림(<a href="../prep/openai.html">준비 S3</a>에서 잔액·한도 확인)</li>
+      <li><b>받아쓰기가 엉뚱한 언어로 나옴</b> — <code class="val">Language of the Audio File</code>에 <code class="val">ko</code>를 넣었는지 확인</li>
+      <li><b>시트에 아무것도 안 생김</b> — <code class="val">할 일 나누기</code> OUTPUT이 0개라면 <code class="val">Fields To Split Out</code>이 <code class="val">output.할일목록</code>과 정확히 같은지, <code class="val">JSON Example</code>의 이름이 <code class="val">할일목록</code>인지 확인</li>
+      <li><b>시트 칸이 비어서 기록됨</b> — 시트 1행 머리글과 <code class="val">JSON Example</code>의 이름(<code class="val">할일</code>·<code class="val">담당자</code>·<code class="val">기한</code>)이 띄어쓰기까지 같은지 확인</li>
+      <li><b>회의명이 비어 나옴</b> — 식 안의 <code class="val">녹음 파일 업로드 폼</code>이 실제 노드 이름과 같은지, 폼 칸 이름이 <code class="val">회의명</code>인지 확인</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="challenge">
+    <h2 class="sec-title">더 해보기 (선택)</h2>
+    <ul class="bullets">
+      <li><b>할 일을 캘린더에도</b> — <code class="val">할 일 나누기</code>에서 갈래를 하나 더 빼서 <code class="val">Google Calendar</code> 일정(<code class="val">[할 일] {{ $json.할일 }}</code>, 시작 <code class="val">{{ $json.기한 + 'T09:00:00' }}</code>)을 만들어 보세요. 기한 없는 할 일 때문에 오류가 나면 앞에 <code class="val">Filter</code>를 둡니다.</li>
+      <li><b>담당자에게 따로 알리기</b> — 시트에 <code class="val">담당자</code>·<code class="val">메일</code> 명단 탭을 만들고 이름으로 찾아 각자에게 메일을 보내 봅니다(P8에서 배울 "시트 조회"와 이어집니다).</li>
+      <li><b>원문도 함께 보관</b> — <code class="val">음성 받아쓰기</code>의 <code class="val">text</code>를 메일 아래에 <code class="val">[받아쓰기 원문]</code>으로 붙이면 회의록과 대조하기 쉽습니다.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="quiz">
+    <h2 class="sec-title">확인 문제</h2>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q1. 폼의 파일 칸 이름을 <code class="val">AUDIO</code>로 지었다면 <code class="val">음성 받아쓰기</code>의 <code class="val">Input Data Field Name</code>은?</p>
+      <ol class="quiz-choices">
+        <li><code class="val">data</code></li>
+        <li><code class="val">AUDIO</code></li>
+        <li><code class="val">text</code></li>
+        <li><code class="val">회의명</code></li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ②</b> 폼의 파일 칸 이름이 그대로 바이너리 이름이 됩니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q2. <code class="val">할 일 추출</code>의 결과 1개를 시트의 여러 행으로 만들기 위해 넣은 노드는?</p>
+      <ol class="quiz-choices">
+        <li><code class="val">Merge</code></li>
+        <li><code class="val">Aggregate</code></li>
+        <li><code class="val">Split Out</code></li>
+        <li><code class="val">Convert to File</code></li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ③</b> <code class="val">Split Out</code>은 항목 안의 목록을 한 줄씩 나눠 여러 항목으로 만듭니다. <code class="val">Aggregate</code>는 반대로 모읍니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">단답형</span>Q3. OpenAI 받아쓰기로 한 번에 보낼 수 있는 녹음 파일 크기는?</p>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답:</b> 25MB — 넘으면 녹음을 나누거나 m4a·mp3처럼 작은 형식으로 저장합니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="download">
+    <h2 class="sec-title">이번 프로젝트 워크플로우 받기</h2>
+    <p>따라오다 막혔다면 이 파일을 받아 n8n에서 불러오면 이어서 진행할 수 있습니다.</p>
+    <div class="note warn">
+      <b>불러온 뒤 반드시 확인하세요</b>
+      이 파일에는 자격증명이 들어 있지 않습니다. <code class="val">음성 받아쓰기</code>·<code class="val">OpenAI Chat Model</code>·<code class="val">OpenAI Chat Model1</code>에는
+      <code class="val">OpenAI account</code>를, <code class="val">회의록 메일</code>에는 Gmail, <code class="val">할 일 시트 기록</code>에는 Google Sheets 자격증명을 다시 고르세요.
+      그리고 두 자리표시자를 본인 값으로 바꿔야 합니다.
+      <p><code class="val">회의록 메일</code>의 <code class="val">To</code> → <code class="val">본인이메일@example.com</code><br>
+         <code class="val">할 일 시트 기록</code>의 <code class="val">Document</code> → <code class="val">여기에_본인_시트_ID</code>(시트에 <code class="val">할일목록</code> 탭과 머리글 다섯 개가 있어야 함)</p>
+    </div>
+    <a class="dl" href="../downloads/day3-p7.json" download>
+      워크플로우 내려받기 <span class="dl-name">day3-p7.json</span>
+    </a>
+  </section>
+
+  <nav class="pager">
+    <a href="p6.html">← P6 내 PC 폴더 공문 일괄 요약</a>
+    <a href="p8.html">P8 업무 도우미 AI 챗봇 →</a>
+  </nav>
+
+</main>
+</body>
+</html>

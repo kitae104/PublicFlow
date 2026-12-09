@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>S2 구글 연결 준비 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 1일차 › S2</nav>
+
+  <header class="page-head">
+    <h1>S2 구글 연결 준비</h1>
+    <p class="sub">내 n8n이 내 시트·메일·캘린더를 써도 된다고 구글에 등록합니다 — 약 50분, 한 번만</p>
+  </header>
+
+  <section class="sec" id="summary">
+    <h2 class="sec-title">무엇을, 왜 하나요</h2>
+    <ul class="bullets">
+      <li>03강부터 n8n이 내 구글 시트에 쓰고, 04강에서 Gmail로 메일을 보내고, 05강에서 캘린더에 일정을 넣습니다</li>
+      <li>그러려면 구글이 "이 프로그램(내 PC의 n8n)이 내 계정을 써도 된다"는 걸 알아야 합니다. 이 등록증이 <b>Client ID</b>와 <b>Client Secret</b> 한 쌍입니다</li>
+      <li>등록증은 <b>구글 클라우드 콘솔</b>에서 본인이 직접 만듭니다. 한 번 만들면 시트·Gmail·캘린더 세 곳에 <b>같은 값</b>을 그대로 씁니다</li>
+      <li>비용 없음. 결제 정보 입력도 필요 없습니다</li>
+    </ul>
+    <div class="note">
+      <b>n8n 클라우드를 쓰던 예전 교재와 다른 점</b>
+      n8n 클라우드에는 <code class="val">Sign in with Google</code> 버튼만 누르면 되는 등록증이 미리 들어 있었습니다.
+      내 PC에 설치한 n8n에는 그게 없어서 이 페이지의 준비가 한 번 필요합니다. 그 뒤 03~05강의 연결 방법은 똑같습니다.
+    </div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>단계</th><th>하는 일</th><th>시간</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>구글 클라우드 프로젝트 만들기</td><td>5분</td></tr>
+        <tr><td><b>B</b></td><td>쓸 서비스(API) 4개 켜기</td><td>10분</td></tr>
+        <tr><td><b>C</b></td><td>동의 화면 설정 + 나를 테스트 사용자로 등록</td><td>10분</td></tr>
+        <tr><td><b>D</b></td><td>Client ID · Client Secret 만들기</td><td>10분</td></tr>
+        <tr><td><b>E</b></td><td>n8n에서 연결 시험하기</td><td>10분</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note warn">
+      <b>개인 Gmail 계정으로 하세요</b>
+      기관 계정(@korea.kr 등)은 관리자가 외부 앱 등록을 막아둔 경우가 많습니다. 준비물에서 만든 <b>그 개인 Gmail</b>로 로그인해 진행하세요.
+    </div>
+  </section>
+
+  <section class="sec" id="project">
+    <h2 class="sec-title">A. 프로젝트 만들기</h2>
+    <ol class="steps">
+      <li><span class="step-title">콘솔 열기</span>
+        브라우저에서 <code class="val">console.cloud.google.com</code> → 개인 Gmail로 로그인
+        <span class="hint">처음이면 국가 선택·약관 동의 → <code class="val">동의 및 계속하기</code>. 무료 체험(결제 정보) 안내는 무시합니다</span>
+      </li>
+      <li><span class="step-title">새 프로젝트</span>
+        맨 위 프로젝트 선택 상자 → <code class="val">새 프로젝트</code>(New Project) → 이름 <code class="val">n8n-class</code> → <code class="val">만들기</code>
+      </li>
+      <li><span class="step-title">프로젝트 선택 확인</span>
+        알림의 <code class="val">프로젝트 선택</code>을 눌러, 맨 위 상자에 <code class="val">n8n-class</code>가 보이는지 확인
+      </li>
+    </ol>
+    <figure class="capture" id="fig-google-1">
+      <div class="capture-cap">[그림 S2-1] 맨 위 프로젝트 상자에 <code class="val">n8n-class</code>가 선택된 모습</div>
+      <div class="capture-guide">촬영 안내: 구글 클라우드 콘솔 상단, 프로젝트 선택 상자에 빨간 상자</div>
+    </figure>
+    <div class="note warn">
+      <b>가장 흔한 실수</b>
+      다른 프로젝트가 선택된 채로 진행하는 경우입니다. 이후 모든 단계에서 맨 위가 <code class="val">n8n-class</code>인지 확인하세요.
+    </div>
+    <p class="hint">화면이 영어라면 오른쪽 위 프로필 › 설정(Preferences)에서 한국어로 바꿀 수 있습니다. 아래 설명은 한국어 메뉴 기준이고 괄호 안이 영어 메뉴입니다.</p>
+  </section>
+
+  <section class="sec" id="api">
+    <h2 class="sec-title">B. 쓸 서비스(API) 4개 켜기</h2>
+    <ol class="steps">
+      <li><span class="step-title">라이브러리 열기</span>
+        왼쪽 메뉴 ☰ → <code class="val">API 및 서비스</code> › <code class="val">라이브러리</code>(Library)
+      </li>
+      <li><span class="step-title">하나씩 검색해서 사용 설정</span>
+        아래 이름을 검색 → 클릭 → <code class="val">사용</code>(Enable). 네 개 모두 반복합니다
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>검색할 이름</th><th>쓰는 곳</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="val">Google Sheets API</code></td><td>03강~, 시트 읽기·쓰기</td></tr>
+            <tr><td><code class="val">Google Drive API</code></td><td>n8n에서 내 시트 목록 불러오기</td></tr>
+            <tr><td><code class="val">Gmail API</code></td><td>04강~, 메일 보내기</td></tr>
+            <tr><td><code class="val">Google Calendar API</code></td><td>05강~, 일정 만들기</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </li>
+      <li><span class="step-title">확인</span>
+        <code class="val">API 및 서비스</code> › <code class="val">사용 설정된 API 및 서비스</code>에 네 개가 모두 보이면 OK
+      </li>
+    </ol>
+    <div class="note">
+      <b>Drive API는 왜 켜나요</b>
+      n8n의 구글 시트 노드는 "내 시트 목록"을 드라이브에서 가져옵니다. 꺼져 있으면 03강에서 시트를 고르는 목록이 비어 보입니다.
+    </div>
+    <figure class="capture" id="fig-google-2">
+      <div class="capture-cap">[그림 S2-2] <code class="val">사용 설정된 API 및 서비스</code>에 네 API가 보이는 모습</div>
+      <div class="capture-guide">촬영 안내: 사용 설정된 API 목록 표, Sheets·Drive·Gmail·Calendar 네 줄이 보이게</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="consent">
+    <h2 class="sec-title">C. 동의 화면 설정 + 테스트 사용자 등록</h2>
+    <ol class="steps">
+      <li><span class="step-title">동의 화면 시작</span>
+        왼쪽 메뉴 → <code class="val">API 및 서비스</code> › <code class="val">OAuth 동의 화면</code>
+        (또는 <code class="val">Google 인증 플랫폼</code>, Google Auth Platform) → <code class="val">시작하기</code>(Get started)
+      </li>
+      <li><span class="step-title">앱 정보</span>
+        앱 이름 <code class="val">n8n-class</code>, 사용자 지원 이메일은 내 Gmail → <code class="val">다음</code>
+      </li>
+      <li><span class="step-title">대상</span>
+        <code class="val">외부</code>(External) → <code class="val">다음</code>
+        <span class="hint">개인 Gmail은 "외부"만 고를 수 있습니다. 정상입니다</span>
+      </li>
+      <li><span class="step-title">연락처 · 동의</span>
+        내 이메일 입력 → <code class="val">다음</code> → 정책 동의 체크 → <code class="val">계속</code> → <code class="val">만들기</code>
+      </li>
+      <li><span class="step-title">나를 테스트 사용자로 추가</span>
+        왼쪽 <code class="val">대상</code>(Audience) → 아래쪽 <code class="val">테스트 사용자</code>의 <code class="val">+ Add users</code> → 내 Gmail 주소 → <code class="val">저장</code>
+      </li>
+    </ol>
+    <figure class="capture" id="fig-google-3">
+      <div class="capture-cap">[그림 S2-3] <code class="val">대상</code> 화면의 테스트 사용자에 내 Gmail이 들어간 모습</div>
+      <div class="capture-guide">촬영 안내: Google 인증 플랫폼 › 대상 화면, 테스트 사용자 목록 부분(이메일 일부는 가림)</div>
+    </figure>
+    <div class="note warn">
+      <b>테스트 사용자를 빼먹으면</b>
+      03강에서 로그인할 때 <code class="val">403 오류: access_denied</code>가 납니다. n8n과 연결할 구글 계정은 모두 여기 넣어야 합니다.
+    </div>
+  </section>
+
+  <section class="sec" id="client">
+    <h2 class="sec-title">D. Client ID · Client Secret 만들기</h2>
+    <ol class="steps">
+      <li><span class="step-title">클라이언트 만들기</span>
+        왼쪽 <code class="val">클라이언트</code>(Clients) → <code class="val">+ 클라이언트 만들기</code>
+        <span class="hint">메뉴가 다르게 보이면 <code class="val">API 및 서비스</code> › <code class="val">사용자 인증 정보</code> › <code class="val">+ 사용자 인증 정보 만들기</code> › <code class="val">OAuth 클라이언트 ID</code></span>
+      </li>
+      <li><span class="step-title">유형과 이름</span>
+        애플리케이션 유형 <code class="val">웹 애플리케이션</code>(Web application), 이름 <code class="val">n8n-local</code>
+      </li>
+      <li><span class="step-title">리디렉션 URI 넣기</span>
+        <code class="val">승인된 리디렉션 URI</code> → <code class="val">+ URI 추가</code> → 아래 주소를 그대로 붙여넣기
+        <pre class="code-block">http://localhost:5678/rest/oauth2-credential/callback</pre>
+        <span class="hint">위쪽 "승인된 JavaScript 원본"이 아니라 아래쪽 "승인된 리디렉션 URI" 칸입니다</span>
+      </li>
+      <li><span class="step-title"><code class="val">만들기</code> → 두 값 바로 복사</span>
+        창에 뜬 <code class="val">클라이언트 ID</code>와 <code class="val">클라이언트 보안 비밀번호</code>를 메모장에 붙여두거나 <code class="val">JSON 다운로드</code>
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>항목</th><th>생김새</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Client ID</td><td><code class="val">1234567890-abc….apps.googleusercontent.com</code></td></tr>
+            <tr><td>Client Secret</td><td><code class="val">GOCSPX-…</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </li>
+    </ol>
+    <figure class="capture" id="fig-google-4">
+      <div class="capture-cap">[그림 S2-4] 리디렉션 URI 칸에 <code class="val">http://localhost:5678/rest/oauth2-credential/callback</code>을 넣은 모습</div>
+      <div class="capture-guide">촬영 안내: OAuth 클라이언트 만들기 화면, 승인된 리디렉션 URI 입력칸에 빨간 상자</div>
+    </figure>
+    <div class="note warn">
+      <b>Client Secret은 지금 한 번만 보입니다</b>
+      창을 닫기 전에 복사하세요. 잃어버렸다면 클라이언트 화면에서 보안 비밀번호를 새로 추가하면 됩니다.
+      두 값은 비밀번호처럼 다루고 단톡방·화면 공유에 올리지 마세요.
+    </div>
+  </section>
+
+  <section class="sec" id="n8n">
+    <h2 class="sec-title">E. n8n에서 연결 시험하기</h2>
+    <p>실제 연결은 03강(시트)·04강(Gmail)·05강(캘린더)에서 노드를 추가할 때 합니다. 여기서는 한 번 미리 시험해 등록증이 맞는지 확인합니다.</p>
+    <ol class="steps">
+      <li><span class="step-title">자격증명 만들기 열기</span>
+        n8n 왼쪽 위 <code class="val">+</code> 옆 화살표 → <code class="val">Credential</code>
+        (또는 <code class="val">Overview</code> › <code class="val">Credentials</code> 탭 → <code class="val">Create credential</code>)
+      </li>
+      <li><span class="step-title">종류 고르기</span>
+        검색창에 <code class="val">Google Sheets</code> → <code class="val">Google Sheets OAuth2 API</code> → <code class="val">Continue</code>
+      </li>
+      <li><span class="step-title">주소 확인 · 두 값 넣기</span>
+        화면의 <code class="val">OAuth Redirect URL</code>이 D-3에서 넣은 주소와 같은지 확인 →
+        <code class="val">Client ID</code>, <code class="val">Client Secret</code> 칸에 붙여넣기
+      </li>
+      <li><span class="step-title">구글 로그인</span>
+        <code class="val">Sign in with Google</code> → 내 계정 선택 →
+        "Google에서 확인하지 않은 앱" 경고에서 <code class="val">계속</code> → 권한 <code class="val">모두 선택</code> → <code class="val">계속</code>
+        <span class="hint">내가 만든 등록증이라 확인되지 않은 앱으로 나옵니다. 안전합니다</span>
+      </li>
+      <li><span class="step-title">성공 확인</span>
+        n8n에 <code class="val">Account connected</code>가 보이면 성공 → 그대로 저장되어 03강에서 이 자격증명을 고르면 됩니다
+      </li>
+    </ol>
+    <figure class="capture" id="fig-google-5">
+      <div class="capture-cap">[그림 S2-5] n8n 자격증명 창 — <code class="val">OAuth Redirect URL</code>, <code class="val">Client ID</code>, <code class="val">Client Secret</code> 칸</div>
+      <div class="capture-guide">촬영 안내: Google Sheets OAuth2 API 자격증명 창, Client ID·Secret 값은 가리고 세 칸에 번호 표시</div>
+    </figure>
+    <figure class="capture" id="fig-google-6">
+      <div class="capture-cap">[그림 S2-6] "Google에서 확인하지 않은 앱" 경고 — <code class="val">계속</code>을 누릅니다</div>
+      <div class="capture-guide">촬영 안내: 구글 로그인 팝업의 확인되지 않은 앱 경고, 계속(고급) 버튼에 빨간 상자</div>
+    </figure>
+    <figure class="capture" id="fig-google-7">
+      <div class="capture-cap">[그림 S2-7] 연결에 성공한 자격증명 — <code class="val">Account connected</code></div>
+      <div class="capture-guide">촬영 안내: 로그인 후 n8n 자격증명 창의 초록 Account connected 표시</div>
+    </figure>
+    <div class="note tip">
+      <b>Gmail·캘린더는 해당 강의에서</b>
+      04강의 <code class="val">Gmail OAuth2 API</code>, 05강의 <code class="val">Google Calendar OAuth2 API</code>도 <b>같은 Client ID·Secret</b>을 넣고 같은 순서로 로그인하면 됩니다.
+    </div>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <p><b><code class="val">403 오류: access_denied</code> / "앱이 Google 인증 절차를 완료하지 않았습니다"</b> — C-5 테스트 사용자에 로그인한 계정이 없습니다. 추가하고 다시 <code class="val">Sign in with Google</code>.</p>
+    <p><b><code class="val">400 오류: redirect_uri_mismatch</code></b> — D-3의 리디렉션 URI가 n8n의 <code class="val">OAuth Redirect URL</code>과 한 글자라도 다릅니다. <code class="val">http</code>(s 없음), <code class="val">localhost:5678</code>, 끝부분 <code class="val">callback</code>을 확인하세요. 고친 뒤 반영까지 몇 분 걸릴 수 있습니다.</p>
+    <p><b><code class="val">invalid_client</code></b> — Client ID나 Secret 앞뒤에 빈칸이 붙었거나 일부만 복사됐습니다. 다시 붙여넣으세요.</p>
+    <p><b>03강에서 시트 목록이 비어 있음 / <code class="val">API has not been used in project</code></b> — B단계의 API(특히 Drive)가 꺼져 있거나 다른 프로젝트에서 켰습니다. 맨 위 프로젝트가 <code class="val">n8n-class</code>인지 확인하세요.</p>
+    <p><b>며칠 뒤 구글 노드가 갑자기 실패 (<code class="val">invalid_grant</code>)</b> — 테스트 상태 앱은 로그인이 7일간만 유지됩니다. 자격증명을 열어 <code class="val">Sign in with Google</code>(또는 <code class="val">Reconnect</code>)을 다시 누르세요.</p>
+    <p><b>팝업이 안 뜸</b> — 브라우저 주소창 오른쪽의 팝업 차단 아이콘에서 <code class="val">localhost:5678</code> 팝업을 허용하세요.</p>
+  </section>
+
+  <nav class="pager">
+    <a href="../day1/02.html">← 02 데이터 흐름과 표현식</a>
+    <a href="../day1/03.html">03 구글 시트에 자동 기록 →</a>
+  </nav>
+
+</main>
+</body>
+</html>

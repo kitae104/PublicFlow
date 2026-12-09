@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+setup-kit/README.txt text eol=crlf

@@ -28,9 +28,9 @@
     <div class="note warn">
       <b>이번 시간부터 밖깥 서비스와 연결</b>
       <p>구글 시트에 쓰려면 <b>자격증명</b>(n8n이 내 구글 계정을 써도 된다는 허락)이 필요합니다. 한 번 만들면 4·5강에서는 다시 만들 필요 없습니다.</p>
-      <p>n8n을 클라우드로 쓰면 구글 로그인 버튼만, 설치형은
-         <code class="val">Client ID</code>·<code class="val">Client Secret</code>을 먼저 넣어야 합니다.
-         <a href="../prep/n8n-setup.html#google-oauth">n8n을 쓰는 두 가지 방법 — 구글 연결 항목</a>을 미리 확인하세요.</p>
+      <p>내 PC의 n8n은 <a href="../prep/google.html">S2 구글 연결 준비</a>에서 만든
+         <code class="val">Client ID</code>·<code class="val">Client Secret</code>을 넣은 뒤 구글에 로그인합니다.
+         S2의 E단계에서 이미 시험했다면 그 자격증명을 고르기만 하면 됩니다.</p>
     </div>
   </section>
 
@@ -71,11 +71,12 @@
         <code class="val">샘플 민원</code> 오른쪽 <code class="val">+</code> → <code class="val">Google Sheets</code>
       </li>
       <li><span class="step-title">자격증명 연결하기</span>
-        <code class="val">Credential</code> → <code class="val">Sign in with Google</code> → 개인 계정 선택 → 허용
-        <span class="hint">설치형은 <code class="val">or setup manually</code> → <a href="../prep/n8n-setup.html#google-oauth">Client ID·Secret 입력</a></span>
+        <code class="val">Credential</code> → <code class="val">Create new credential</code> → <code class="val">Client ID</code>·<code class="val">Client Secret</code> 붙여넣기 → <code class="val">Sign in with Google</code> → 개인 계정 선택 → 허용
+        <span class="hint">S2에서 이미 만든 자격증명이 목록에 있으면 그것을 고르고 다음 단계로</span>
+        <span class="hint">두 값은 <a href="../prep/google.html#client">S2 D단계</a>에서 메모해 둔 것 — 시트·Gmail·캘린더 모두 같은 값</span>
         <figure class="capture" id="fig-d1-03-2">
-          <div class="capture-cap">[그림 3-2] <code class="val">Sign in with Google</code> 버튼</div>
-          <img src="../assets/img/fig-d1-03-2.png" alt="Credential 항목의 Sign in with Google 버튼">
+          <div class="capture-cap">[그림 3-2] <code class="val">Client ID</code>·<code class="val">Client Secret</code>을 넣고 나타난 <code class="val">Sign in with Google</code> 버튼</div>
+          <div class="capture-guide">촬영 안내: 로컬 n8n의 Google Sheets OAuth2 API 자격증명 창, 두 값은 가리고 Sign in with Google 버튼에 빨간 상자</div>
         </figure>
         <figure class="capture" id="fig-d1-03-3">
           <div class="capture-cap">[그림 3-3] 구글 계정 선택 화면</div>
@@ -202,7 +203,7 @@
   </section>
 
   <nav class="pager">
-    <a href="02.html">← 02 데이터 흐름과 표현식</a>
+    <a href="../prep/google.html">← S2 구글 연결 준비</a>
     <a href="04.html">04 이메일 자동 발송 →</a>
   </nav>
 

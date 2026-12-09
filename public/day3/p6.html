@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>P6 내 PC 폴더 공문 일괄 요약 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 3일차 › P6</nav>
+
+  <header class="page-head">
+    <h1>P6 내 PC 폴더 공문 일괄 요약</h1>
+    <p class="sub">폴더에 넣어 둔 PDF 공문 여러 건을 한 번에 읽어 엑셀 요약표로 만듭니다</p>
+  </header>
+
+  <section class="sec" id="why">
+    <h2 class="sec-title">왜 이게 필요한가</h2>
+    <ul class="bullets">
+      <li>휴가 다녀오면 내려받아 둔 공문 PDF가 폴더에 열 건, 스무 건씩 쌓여 있음</li>
+      <li>P1에서는 폼에 <b>한 건씩</b> 올렸지만, 이렇게 쌓인 공문을 하나하나 올리는 것도 일</li>
+      <li>해결: 폴더에 PDF를 넣고 버튼 한 번 → 모든 공문의 <b>제목·발신기관·제출기한·핵심요약</b>이 엑셀 한 장으로 정리되어 같은 폴더에 저장</li>
+      <li>엑셀에서 <code class="val">제출기한</code> 열로 정렬하면 급한 것부터 처리할 수 있음</li>
+    </ul>
+    <div class="note tip">
+      <b>새로 배우는 것</b> — n8n이 <b>내 PC의 폴더</b>를 직접 읽고 씁니다. 그리고 파일 여러 개가 한꺼번에 들어와도
+      노드 하나하나가 <b>파일마다 한 번씩</b> 알아서 반복한다는 것을 눈으로 확인합니다.
+    </div>
+    <div class="note">
+      <b>왜 로컬 설치라서 가능한가</b>
+      n8n 클라우드는 인터넷 어딘가의 서버에서 돌아가므로 내 PC 폴더를 볼 수 없습니다. 이 과정에서는 n8n을
+      <b>내 PC의 Docker</b>로 실행하고, 설치 키트의 <code class="val">n8n-files</code> 폴더를 n8n과 함께 쓰도록 연결해 두었습니다.
+      그래서 파일을 업로드하지 않고도 폴더에 넣기만 하면 됩니다. 공문 PDF가 PC 밖으로 나가지 않는 것도 장점입니다(AI에게는 뽑아낸 글자만 보냅니다).
+    </div>
+  </section>
+
+  <section class="sec" id="goal">
+    <h2 class="sec-title">이번 시간에 만들 것</h2>
+    <p><code class="val">inbox</code> 폴더의 PDF를 모두 읽어 AI로 네 가지 값을 뽑고, 엑셀 파일 하나로 저장하는 일직선 워크플로우입니다.</p>
+    <ul class="bullets">
+      <li><code class="val">수동 실행</code> → <code class="val">공문 PDF 읽기</code> → <code class="val">PDF 텍스트 추출</code> → <code class="val">공문 정보 추출</code> → <code class="val">표로 정리</code> → <code class="val">엑셀 파일 만들기</code> → <code class="val">요약 파일 저장</code></li>
+    </ul>
+    <p>연습용 공문은 <b>가상의 공문 네 장</b>입니다. 발신기관이 모두 다르고, 한 장은 <b>제출기한이 없는</b> 안내 공문입니다.</p>
+    <a class="dl" href="../downloads/day3-p6-samples.zip" download>
+      연습용 공문 4장 내려받기 <span class="dl-name">day3-p6-samples.zip</span>
+    </a>
+    <div class="note warn">
+      <b>먼저 n8n이 켜져 있어야 합니다</b>
+      <code class="val">2_start_n8n.bat</code>으로 n8n을 켜고 <code class="val">http://localhost:5678</code>에 들어가 있는지 확인하세요.
+      OpenAI 자격증명(<code class="val">OpenAI account</code>)은 2일차에 만든 것을 그대로 씁니다.
+    </div>
+    <figure class="capture" id="fig-d3-p6-1">
+      <div class="capture-cap">[그림 P6-1] 완성 — 일곱 노드가 한 줄로 이어지고 <code class="val">공문 정보 추출</code> 아래에 <code class="val">OpenAI Chat Model</code>이 매달린 모습</div>
+      <div class="capture-guide">촬영 안내: 완성된 P6 캔버스 전체를 실행이 끝난 상태(각 노드에 초록 체크와 "4 items" 표시)로 찍기</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="steps">
+    <h2 class="sec-title">따라하기</h2>
+    <ol class="steps">
+      <li><span class="step-title">연습용 공문을 inbox 폴더에 넣기</span>
+        <code class="val">day3-p6-samples.zip</code>의 압축을 풀어 PDF 네 개(<code class="val">doc1.pdf</code> ~ <code class="val">doc4.pdf</code>)를
+        설치 키트 폴더 안의 <code class="val">n8n-setup\n8n-files\inbox</code>에 넣습니다.
+        <div class="note">
+          <b>경로 바꿔 읽기 — 이번 시간의 핵심</b>
+          같은 폴더를 Windows와 n8n이 서로 다른 이름으로 부릅니다.
+          <p>Windows(탐색기) → <code class="val">n8n-setup\n8n-files\inbox</code><br>
+             n8n 안 → <code class="val">/home/node/.n8n-files/inbox</code></p>
+          n8n 안에서는 <b>항상 <code class="val">/home/node/.n8n-files/</code>로 시작</b>하고, 칸막이는 <code class="val">\</code>가 아니라 <code class="val">/</code>입니다.
+        </div>
+        <figure class="capture" id="fig-d3-p6-2">
+          <div class="capture-cap">[그림 P6-2] 탐색기에서 연 <code class="val">n8n-setup\n8n-files\inbox</code> 폴더 — PDF 네 개가 들어 있는 모습</div>
+          <div class="capture-guide">촬영 안내: Windows 탐색기 주소창에 n8n-setup\n8n-files\inbox 경로가 보이고 doc1~doc4.pdf 네 파일이 나열된 상태</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">새 워크플로우와 수동 실행 트리거</span>
+        이름을 <code class="val">P6 공문 일괄 요약</code>으로 짓고, 빈 캔버스 <code class="val">+</code> → <code class="val">Trigger manually</code>
+        <span class="hint">이번에는 폼이 없습니다. 파일이 이미 폴더에 있으니 버튼만 누르면 됩니다.</span>
+      </li>
+
+      <li><span class="step-title">폴더의 PDF 모두 읽기</span>
+        <code class="val">+</code> → <code class="val">Read/Write Files from Disk</code> → <code class="val">Read File(s) From Disk</code>
+        <p><code class="val">File(s) Selector</code> → <code class="val">/home/node/.n8n-files/inbox/*.pdf</code></p>
+        <div class="note tip">
+          <b>별표(<code class="val">*</code>)는 "아무 이름이나"</b>
+          <code class="val">*.pdf</code>는 "이름은 상관없고 끝이 <code class="val">.pdf</code>인 파일 전부"라는 뜻입니다.
+          파일 하나만 읽으려면 <code class="val">/home/node/.n8n-files/inbox/doc1.pdf</code>처럼 이름을 다 적습니다.
+        </div>
+        <p>노드 이름을 바로 <code class="val">공문 PDF 읽기</code>로 바꿔 둡니다(노드 선택 후 <code class="val">F2</code>). 뒤 단계의 식에서 이 이름을 부르기 때문입니다.</p>
+        <p>이 노드만 실행(<code class="val">Execute step</code>)해 보세요. OUTPUT에 <b><code class="val">4 items</code></b>가 나오면 성공입니다.
+           파일 하나가 항목 하나가 되고, 각 항목의 PDF는 <code class="val">data</code>라는 이름의 바이너리(파일 칸)에 들어 있습니다.</p>
+        <figure class="capture" id="fig-d3-p6-3">
+          <div class="capture-cap">[그림 P6-3] <code class="val">File(s) Selector</code>를 채우고 실행한 화면 — OUTPUT에 <code class="val">4 items</code>와 파일 이름이 보임</div>
+          <div class="capture-guide">촬영 안내: 공문 PDF 읽기 노드 설정창. 왼쪽 File(s) Selector 값, 오른쪽 OUTPUT의 Binary 탭에 4 items와 doc1.pdf 등 파일 이름이 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">PDF에서 글자 뽑아내기</span>
+        <code class="val">+</code> → <code class="val">Extract from File</code> → <code class="val">Extract From PDF</code>
+        <p><code class="val">Input Binary Field</code> → <code class="val">data</code>(기본값 그대로)</p>
+        <span class="hint">P1에서는 폼 필드 이름인 <code class="val">PDF</code>로 바꿨지만, 파일 읽기 노드는 바이너리 이름을 <code class="val">data</code>로 붙이므로 손댈 것이 없습니다.</span>
+      </li>
+
+      <li><span class="step-title">공문에서 네 가지 값 뽑기</span>
+        <code class="val">+</code> → <code class="val">Information Extractor</code>
+        <p>
+          <code class="val">Text</code> → 표현식 모드로 <code class="val">{{ $json.text }}</code><br>
+          <code class="val">Schema Type</code> → <code class="val">From Attribute Descriptions</code>
+        </p>
+        <p><code class="val">Add Attribute</code>로 아래 네 개를 만듭니다.</p>
+        <p>
+          <code class="val">문서제목</code> → <code class="val">공문서의 제목</code> (<code class="val">Required</code> 켬)<br>
+          <code class="val">발신기관</code> → <code class="val">공문을 보낸 기관과 부서 이름. 예: 한빛시 안전총괄과</code><br>
+          <code class="val">제출기한</code> → <code class="val">회신·제출의 마감 날짜를 YYYY-MM-DD 형식으로. 설명회·행사·점검 기간의 날짜와 헷갈리지 말 것. 제출할 것이 없는 안내 공문이면 빈 값</code><br>
+          <code class="val">핵심요약</code> → <code class="val">공문의 목적과 받는 기관이 할 일을 2문장으로 요약</code>
+        </p>
+        <div class="note warn">
+          <b>설명이 곧 지시문입니다</b>
+          P1에서 배운 대로 AI는 <code class="val">Description</code>을 읽고 값을 고릅니다. 특히 <code class="val">제출기한</code>에 "없으면 빈 값"이라고 적어 두어야
+          기한이 없는 공문에서 엉뚱한 날짜를 지어내지 않습니다.
+        </div>
+        <p>아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code> → <code class="val">OpenAI Chat Model</code> → 자격증명 <code class="val">OpenAI account</code> →
+           모델 목록에 <code class="val">gpt-5-mini</code>가 선택되어 있는지 확인합니다.</p>
+        <figure class="capture" id="fig-d3-p6-4">
+          <div class="capture-cap">[그림 P6-4] 네 개의 속성을 채운 <code class="val">공문 정보 추출</code> 설정 화면</div>
+          <div class="capture-guide">촬영 안내: Information Extractor 설정창에서 Text 표현식과 Attributes 네 개(문서제목·발신기관·제출기한·핵심요약)의 Name·Description이 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">엑셀 열 모양으로 정리하기</span>
+        <code class="val">+</code> → <code class="val">Edit Fields (Set)</code> → <code class="val">Add Field</code>로 다섯 개를 만들고, 모두 <code class="val">String</code>, 값은 표현식 모드로 적습니다.
+        <p>
+          <code class="val">파일명</code> → <code class="val">{{ $('공문 PDF 읽기').item.binary.data.fileName }}</code><br>
+          <code class="val">문서제목</code> → <code class="val">{{ $json.output.문서제목 }}</code><br>
+          <code class="val">발신기관</code> → <code class="val">{{ $json.output.발신기관 }}</code><br>
+          <code class="val">제출기한</code> → <code class="val">{{ $json.output.제출기한 }}</code><br>
+          <code class="val">핵심요약</code> → <code class="val">{{ $json.output.핵심요약 }}</code>
+        </p>
+        <div class="note">
+          <b>파일명은 왜 앞 노드에서 가져오나요?</b>
+          AI 노드를 거치면 파일 정보는 사라지고 <code class="val">output</code>만 남습니다. 그래서 처음 파일을 읽은
+          <code class="val">공문 PDF 읽기</code> 노드를 이름으로 불러 <b>같은 줄(항목)</b>의 파일 이름을 꺼냅니다.
+          <code class="val">.item</code>이 "지금 처리 중인 바로 그 파일"을 뜻합니다.
+        </div>
+        <span class="hint">노드 이름은 작은따옴표 안에 <b>한 글자도 다르지 않게</b> 적어야 합니다. 3단계에서 이름을 <code class="val">공문 PDF 읽기</code>로 바꿔 두었는지 확인하세요.</span>
+        <figure class="capture" id="fig-d3-p6-5">
+          <div class="capture-cap">[그림 P6-5] <code class="val">표로 정리</code> OUTPUT을 Table로 본 모습 — 네 줄, 다섯 열</div>
+          <div class="capture-guide">촬영 안내: Edit Fields 노드 실행 후 OUTPUT Table 보기. 파일명 doc1~doc4, doc3의 제출기한 칸이 비어 있는 것이 보이게</div>
+        </figure>
+      </li>
+
+      <li><span class="step-title">엑셀 파일로 바꾸기</span>
+        <code class="val">+</code> → <code class="val">Convert to File</code> → <code class="val">Convert to XLSX</code>
+        <p><code class="val">Add option</code> → <code class="val">Sheet Name</code> → <code class="val">공문요약</code></p>
+        <div class="note tip">
+          <b>네 줄이 들어가서 한 파일이 나옵니다</b>
+          지금까지 노드들은 항목마다 한 번씩 돌았지만, 이 노드는 들어온 항목 <b>전부를 모아</b> 엑셀 파일 <b>하나</b>를 만듭니다.
+          INPUT은 <code class="val">4 items</code>, OUTPUT은 <code class="val">1 item</code>인지 확인하세요.
+        </div>
+      </li>
+
+      <li><span class="step-title">같은 폴더에 저장하기</span>
+        <code class="val">+</code> → <code class="val">Read/Write Files from Disk</code> → <code class="val">Write File to Disk</code>
+        <p><code class="val">File Path and Name</code> → 표현식 모드로</p>
+<pre class="code-block">/home/node/.n8n-files/공문요약_{{ $now.format('yyyyMMdd_HHmm') }}.xlsx</pre>
+        <p><code class="val">Input Binary Field</code> → <code class="val">data</code>(기본값 그대로)</p>
+        <span class="hint">파일 이름에 실행한 날짜·시각이 붙어서 여러 번 실행해도 앞 파일을 덮어쓰지 않습니다. 저장 위치는 <code class="val">inbox</code>가 아니라 한 단계 위인 <code class="val">n8n-files</code> 폴더입니다.</span>
+      </li>
+
+      <li><span class="step-title">나머지 노드 이름 정리하기</span>
+        <p><code class="val">수동 실행</code> · <code class="val">공문 PDF 읽기</code> · <code class="val">PDF 텍스트 추출</code> · <code class="val">공문 정보 추출</code> ·
+           <code class="val">표로 정리</code> · <code class="val">엑셀 파일 만들기</code> · <code class="val">요약 파일 저장</code></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec" id="verify">
+    <h2 class="sec-title">실행하고 확인하기</h2>
+    <ul class="bullets">
+      <li><code class="val">Execute workflow</code> → 노드마다 초록 체크. <code class="val">공문 PDF 읽기</code>부터 <code class="val">표로 정리</code>까지는 <code class="val">4 items</code>, <code class="val">엑셀 파일 만들기</code>부터는 <code class="val">1 item</code></li>
+      <li>탐색기에서 <code class="val">n8n-setup\n8n-files</code> 폴더를 열면 <code class="val">공문요약_20261214_1030.xlsx</code> 같은 파일이 생겨 있음</li>
+      <li>엑셀로 열어 네 줄이 모두 있는지 확인. 제출기한이 아래와 같으면 성공</li>
+    </ul>
+    <p>
+      <code class="val">doc1.pdf</code> 한빛도 주요업무계획 → <code class="val">2026-12-22</code><br>
+      <code class="val">doc2.pdf</code> 한빛시 안전점검 결과 → <code class="val">2026-12-15</code><br>
+      <code class="val">doc3.pdf</code> 인재개발원 교육 안내 → <b>빈 칸</b><br>
+      <code class="val">doc4.pdf</code> 겨울빛 축제 정산서 → <code class="val">2027-01-08</code>
+    </p>
+    <div class="note tip">
+      <b>함정을 피했나요?</b>
+      doc1에는 설명회 날짜(12월 16일), doc2에는 점검 기간(12월 1~10일), doc4에는 행사일(12월 20일)이 함께 들어 있습니다.
+      doc3은 "회신 불필요"라서 기한이 없습니다. 다른 날짜가 들어갔다면 <code class="val">제출기한</code>의 <code class="val">Description</code>을 더 구체적으로 고쳐 보세요.
+    </div>
+    <figure class="capture" id="fig-d3-p6-6">
+      <div class="capture-cap">[그림 P6-6] 저장된 <code class="val">공문요약_….xlsx</code>를 엑셀로 연 모습</div>
+      <div class="capture-guide">촬영 안내: 엑셀에서 공문요약 시트를 연 화면. 머리글 다섯 열과 네 줄, doc3의 제출기한이 빈 칸인 것이 보이게(열 너비는 보기 좋게 넓혀서)</div>
+    </figure>
+    <p>내 공문으로도 해 보세요. <code class="val">inbox</code>의 연습용 PDF를 지우고 실제 업무 PDF를 넣은 뒤 다시 실행하면 됩니다.</p>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <ul class="bullets">
+      <li><b><code class="val">Access to the file is not allowed</code></b> — 경로가 <code class="val">/home/node/.n8n-files/</code> 밖을 가리킴. <code class="val">C:\Users\...</code>나 <code class="val">/data/...</code>처럼 적으면 n8n이 막습니다. 반드시 <code class="val">/home/node/.n8n-files/</code>로 시작하게 고치세요</li>
+      <li><b>OUTPUT이 비어 있음(파일을 못 찾음)</b> — ① PDF를 <code class="val">inbox</code>가 아닌 곳에 넣었거나 압축 폴더 안에 한 겹 더 들어가 있음 ② 경로 오타(<code class="val">.n8n-files</code> 앞의 점, <code class="val">\</code> 대신 <code class="val">/</code>) ③ 설치 키트 폴더를 다른 곳으로 옮긴 뒤 n8n을 다시 켜지 않음 → <code class="val">3_stop_n8n.bat</code> → <code class="val">2_start_n8n.bat</code></li>
+      <li><b>한 파일만 빈 값</b> — 스캔본 PDF(사진으로 된 PDF)는 글자를 뽑을 수 없습니다. <code class="val">PDF 텍스트 추출</code> OUTPUT에서 그 파일의 <code class="val">text</code>가 비었는지 확인하세요</li>
+      <li><b><code class="val">파일명</code>이 비거나 오류</b> — 식 안의 노드 이름이 <code class="val">공문 PDF 읽기</code>와 정확히 같은지 확인</li>
+      <li><b>엑셀이 4개 생김</b> — <code class="val">Convert to File</code> 대신 다른 노드를 골랐거나 옵션이 바뀜. INPUT 4 → OUTPUT 1인지 확인</li>
+      <li><b>429 / quota 오류</b> — OpenAI 크레딧 잔액과 사용 한도 확인(<a href="../prep/openai.html">준비 S3</a>)</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="challenge">
+    <h2 class="sec-title">더 해보기 (선택)</h2>
+    <ul class="bullets">
+      <li><b>기한 있는 공문만 캘린더에</b> — <code class="val">표로 정리</code>에서 갈래를 하나 더 빼서 <code class="val">Filter</code>(<code class="val">제출기한</code> <code class="val">is not empty</code>) → P1의 <code class="val">Google Calendar</code> 일정 등록을 붙여 보세요. 기한 없는 doc3은 걸러지고 세 건만 등록됩니다.</li>
+      <li><b>처리일 열 추가</b> — 처리한 파일을 다른 폴더로 옮기는 일은 n8n 기본 노드로는 번거롭습니다. 대신 <code class="val">표로 정리</code>에 <code class="val">처리일</code> = <code class="val">{{ $now.format('yyyy-MM-dd') }}</code>를 더해 언제 정리했는지 남겨 두세요.</li>
+      <li><b>긴급도 표시</b> — <code class="val">공문 정보 추출</code>에 <code class="val">긴급도</code> 속성(<code class="val">제출기한이 7일 이내면 '긴급', 아니면 '보통'</code>)을 더해 보세요. 오늘 날짜를 알려 주려면 <code class="val">Text</code> 앞에 <code class="val">오늘은 {{ $now.format('yyyy-MM-dd') }}입니다.</code>를 붙입니다.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="quiz">
+    <h2 class="sec-title">확인 문제</h2>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q1. Windows의 <code class="val">n8n-setup\n8n-files\inbox</code> 폴더를 n8n 안에서는 어떻게 적나요?</p>
+      <ol class="quiz-choices">
+        <li><code class="val">C:\n8n-setup\n8n-files\inbox</code></li>
+        <li><code class="val">/home/node/.n8n-files/inbox</code></li>
+        <li><code class="val">/n8n-files/inbox</code></li>
+        <li><code class="val">inbox</code></li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ②</b> 설치 키트의 <code class="val">n8n-files</code> 폴더가 n8n 안에서는 <code class="val">/home/node/.n8n-files</code>로 연결되어 있습니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">객관식</span>Q2. PDF 네 개를 읽었을 때 <code class="val">엑셀 파일 만들기</code>의 OUTPUT 항목 수는?</p>
+      <ol class="quiz-choices">
+        <li>0</li>
+        <li>1</li>
+        <li>4</li>
+        <li>5</li>
+      </ol>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답: ②</b> 앞 노드들은 파일마다 한 번씩 돌지만, <code class="val">Convert to File</code>은 네 줄을 모아 엑셀 파일 하나를 만듭니다.</p>
+      </details>
+    </div>
+    <div class="quiz-item">
+      <p class="quiz-q"><span class="qtype">단답형</span>Q3. <code class="val">/home/node/.n8n-files/inbox/*.pdf</code>에서 <code class="val">*</code>의 뜻은?</p>
+      <details class="quiz-answer"><summary>정답 확인</summary>
+        <p class="quiz-a"><b>정답:</b> 아무 이름이나 — 끝이 <code class="val">.pdf</code>인 파일을 모두 고릅니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="download">
+    <h2 class="sec-title">이번 프로젝트 워크플로우 받기</h2>
+    <p>따라오다 막혔다면 이 파일을 받아 n8n에서 불러오면 이어서 진행할 수 있습니다.</p>
+    <div class="note warn">
+      <b>불러온 뒤 반드시 확인하세요</b>
+      이 파일에는 자격증명이 들어 있지 않습니다. <code class="val">OpenAI Chat Model</code> 노드를 열어 <code class="val">OpenAI account</code>를 다시 고르세요.
+      파일 읽기·쓰기 노드는 자격증명이 필요 없고, 경로도 그대로 쓰면 됩니다. 연습용 PDF가 <code class="val">inbox</code>에 들어 있는지만 확인하세요.
+    </div>
+    <a class="dl" href="../downloads/day3-p6.json" download>
+      워크플로우 내려받기 <span class="dl-name">day3-p6.json</span>
+    </a>
+  </section>
+
+  <nav class="pager">
+    <a href="p5.html">← P5 설문 자동 분석 보고서</a>
+    <a href="p7.html">P7 회의 녹음 → 회의록 자동 작성 →</a>
+  </nav>
+
+</main>
+</body>
+</html>

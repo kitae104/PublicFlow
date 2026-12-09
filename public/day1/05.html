@@ -11,7 +11,7 @@
 <body class="lecture-mode">
 <main class="wrap">
 
-  <nav class="crumb"><a href="../index.html">목차</a> › 1일차 › 05</nav>
+  <nav class="crumb"><a href="../index.html">목차</a> › 2일차 › 05</nav>
 
   <header class="page-head">
     <h1>05 캘린더 일정 자동 생성</h1>
@@ -47,7 +47,7 @@
         <code class="val">샘플 민원</code> 오른쪽 <code class="val">+</code> → <code class="val">Google Calendar</code>
       </li>
       <li><span class="step-title">자격증명 연결하기</span>
-        <code class="val">Sign in with Google</code> → 같은 계정 선택 → 허용 → <code class="val">Google Calendar account</code> 생성
+        <code class="val">Create new credential</code> → 03강과 <b>같은</b> <code class="val">Client ID</code>·<code class="val">Client Secret</code> 붙여넣기 → <code class="val">Sign in with Google</code> → 같은 계정 선택 → 허용 → <code class="val">Google Calendar account</code> 생성
       </li>
       <li><span class="step-title">Resource·Operation 확인하기</span>
         기본값 <code class="val">Event</code>·<code class="val">Create</code> 그대로
@@ -140,7 +140,7 @@
     </ul>
 <pre class="code-block">{{ $now.plus($json.종류 === '생활' ? 1 : 3, 'days').toISO() }}</pre>
     <p><code class="val">Start</code>에 위 식을 넣고, <code class="val">End</code>는 같은 식 뒤에 <code class="val">.plus(1,'hour')</code>를 이어 붙입니다.
-       <code class="val">조건 ? A : B</code>는 "조건이 맞으면 A, 아니면 B"입니다. 2일차 P3에서 다시 만납니다.
+       <code class="val">조건 ? A : B</code>는 "조건이 맞으면 A, 아니면 B"입니다. 3일차 P4에서 다시 만납니다.
        <code class="val">샘플 민원</code>의 <code class="val">종류</code>를 바꿔 가며 일정이 1일 뒤/3일 뒤로 달라지는지 확인해 보세요.</p>
   </section>
 
@@ -166,7 +166,7 @@
   </section>
 
   <nav class="pager">
-    <a href="04.html">← 04 이메일 자동 발송</a>
+    <a href="../prep/openai.html">← S3 OpenAI API 키</a>
     <a href="06.html">06 AI 안내문 자동 생성 →</a>
   </nav>
 

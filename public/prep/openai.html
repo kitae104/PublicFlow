@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>S3 OpenAI API 키 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 2일차 › S3</nav>
+
+  <header class="page-head">
+    <h1>S3 OpenAI API 키 만들기</h1>
+    <p class="sub">n8n이 ChatGPT의 AI 모델을 쓰도록 열쇠를 만들고 등록합니다 — 약 20분</p>
+  </header>
+
+  <section class="sec" id="summary">
+    <h2 class="sec-title">무엇을, 왜 하나요</h2>
+    <ul class="bullets">
+      <li>06강부터 AI가 안내문·요약·보고서를 씁니다. 이 과정은 ChatGPT를 만든 OpenAI의 모델 <code class="val">gpt-5-mini</code>를 씁니다</li>
+      <li>n8n이 OpenAI에 일을 시키려면 <b>API 키</b>(내 계정의 열쇠)가 필요합니다</li>
+      <li>API는 쓴 만큼 내는 <b>선불 충전</b> 방식입니다. 최소 충전액 $5면 3일 실습 전체를 하고도 대부분 남습니다</li>
+    </ul>
+    <div class="note warn">
+      <b>ChatGPT 구독과는 별개입니다</b>
+      ChatGPT Plus를 쓰고 있어도 API는 따로 충전해야 합니다. 해외 결제가 되는 카드가 필요합니다.
+      카드 등록이 어렵다면 강사가 수업용 키를 따로 안내합니다.
+    </div>
+  </section>
+
+  <section class="sec" id="credit">
+    <h2 class="sec-title">① 결제 수단 등록과 크레딧 충전</h2>
+    <ol class="steps">
+      <li><span class="step-title">플랫폼 로그인</span>
+        <code class="val">platform.openai.com</code> → <code class="val">Log in</code>
+        <span class="hint">ChatGPT 계정으로 그대로 로그인됩니다. 없으면 <code class="val">Sign up</code></span>
+      </li>
+      <li><span class="step-title">결제 정보 등록</span>
+        오른쪽 위 톱니바퀴 <code class="val">Settings</code> › <code class="val">Billing</code> → <code class="val">Add payment details</code> → <code class="val">Individual</code>(개인) → 카드 입력
+      </li>
+      <li><span class="step-title">$5 충전</span>
+        충전 금액 <code class="val">5</code> 입력 → 결제
+      </li>
+      <li><span class="step-title">자동 충전 끄기 · 한도 정하기</span>
+        <code class="val">Auto recharge</code>는 <b>끈 채로</b> 둡니다. <code class="val">Settings</code> › <code class="val">Limits</code>에서 월 사용 한도를 정해 두면 더 안심입니다
+      </li>
+    </ol>
+    <figure class="capture" id="fig-openai-1">
+      <div class="capture-cap">[그림 S3-1] <code class="val">Billing</code> 화면 — 충전된 잔액(Credit balance)과 꺼진 <code class="val">Auto recharge</code></div>
+      <div class="capture-guide">촬영 안내: platform.openai.com Settings › Billing 개요, 카드 정보는 가림</div>
+    </figure>
+    <div class="note tip">
+      <b>얼마나 드나요</b>
+      <code class="val">gpt-5-mini</code>로 안내문 한 장을 쓰는 비용은 1원 안팎입니다. 회의 녹음 받아쓰기(P7)도 1분에 몇 원 수준이라 3일 실습 전체가 보통 $1를 넘지 않습니다.
+      정확한 사용량은 <code class="val">Settings</code> › <code class="val">Usage</code>에서 언제든 볼 수 있습니다.
+    </div>
+  </section>
+
+  <section class="sec" id="key">
+    <h2 class="sec-title">② API 키 만들기</h2>
+    <ol class="steps">
+      <li><span class="step-title">키 화면 열기</span>
+        <code class="val">platform.openai.com/api-keys</code> (또는 <code class="val">Settings</code> › <code class="val">API keys</code>)
+      </li>
+      <li><span class="step-title">새 키 만들기</span>
+        <code class="val">+ Create new secret key</code> → Name <code class="val">n8n-class</code>, Project <code class="val">Default project</code>, Permissions <code class="val">All</code> → <code class="val">Create secret key</code>
+      </li>
+      <li><span class="step-title">바로 복사</span>
+        <code class="val">sk-proj-…</code>로 시작하는 키 → <code class="val">Copy</code> → 메모장에 붙여두기
+      </li>
+    </ol>
+    <figure class="capture" id="fig-openai-2">
+      <div class="capture-cap">[그림 S3-2] <code class="val">Create new secret key</code> 창</div>
+      <div class="capture-guide">촬영 안내: 키 만들기 대화상자(이름 n8n-class), 만들어진 키 값은 반드시 가림</div>
+    </figure>
+    <div class="note warn">
+      <b>키는 지금 한 번만 보이고, 곧 돈입니다</b>
+      키가 단톡방·화면 공유·캡처에 노출되면 남이 내 크레딧을 쓸 수 있습니다. 노출됐다면 같은 화면에서 즉시 삭제(<code class="val">Revoke</code>)하고 새로 만드세요.
+    </div>
+  </section>
+
+  <section class="sec" id="n8n">
+    <h2 class="sec-title">③ n8n에 등록하기</h2>
+    <ol class="steps">
+      <li><span class="step-title">자격증명 만들기</span>
+        n8n 왼쪽 위 <code class="val">+</code> 옆 화살표 → <code class="val">Credential</code> → 검색 <code class="val">OpenAI</code> → <code class="val">OpenAi account</code>(OpenAI API) → <code class="val">Continue</code>
+      </li>
+      <li><span class="step-title">키 붙여넣기</span>
+        <code class="val">API Key</code> 칸에 붙여넣기 → <code class="val">Organization ID</code>, <code class="val">Base URL</code>은 그대로 → <code class="val">Save</code>
+      </li>
+      <li><span class="step-title">성공 확인</span>
+        <code class="val">Connection tested successfully</code>가 보이면 끝 — 06강에서 이 자격증명을 고릅니다
+      </li>
+    </ol>
+    <figure class="capture" id="fig-openai-3">
+      <div class="capture-cap">[그림 S3-3] n8n의 OpenAI 자격증명 — <code class="val">Connection tested successfully</code></div>
+      <div class="capture-guide">촬영 안내: 저장 직후 OpenAI 자격증명 창, API Key 값은 가림</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <p><b><code class="val">429 – You exceeded your current quota</code> / <code class="val">insufficient_quota</code></b> — 크레딧이 없거나 다 썼습니다. ①의 <code class="val">Billing</code>에서 잔액을 확인하세요.
+       충전 직후에는 반영까지 몇 분 걸릴 수 있고, 충전 <b>전에</b> 만든 키는 새로 만들어야 하는 경우가 있습니다.</p>
+    <p><b><code class="val">401 – Incorrect API key provided</code></b> — 키 앞뒤에 빈칸이 붙었거나 일부만 복사됐습니다. 새 키를 만들어 다시 붙여넣으세요.</p>
+    <p><b>AI 노드가 한참 돌기만 함</b> — <code class="val">gpt-5-mini</code>는 생각한 뒤 답하는 모델이라 5~20초 걸리는 게 보통입니다. 1분이 넘으면 인터넷 연결을 확인하세요.</p>
+    <p><b>결제 카드가 거절됨</b> — 해외 결제가 막힌 카드일 수 있습니다. 카드사 앱에서 해외 결제를 켜거나 다른 카드를 쓰세요.</p>
+  </section>
+
+  <nav class="pager">
+    <a href="../day1/04.html">← 04 이메일 자동 발송</a>
+    <a href="../day1/05.html">05 캘린더 일정 자동 생성 →</a>
+  </nav>
+
+</main>
+</body>
+</html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/img/n8n-logo.svg">
-<title>공무원을 위한 n8n 업무 자동화 — 2일 과정</title>
-<meta name="description" content="코딩 없이 민원 접수·기록·통보·일정·AI 초안까지 자동으로 처리하는 시스템을 이틀 동안 직접 만드는 공무원 실무 과정입니다.">
+<title>공무원을 위한 n8n 업무 자동화 — 3일 과정</title>
+<meta name="description" content="내 PC에 n8n을 설치하고, 코딩 없이 민원 접수·공문 요약·회의록·AI 업무 도우미까지 사흘 동안 직접 만드는 공무원 실무 과정입니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/style.css">
@@ -16,17 +16,17 @@
 <header class="masthead">
   <img class="mark" src="assets/img/n8n-logo.svg" alt="n8n" width="20" height="20">
   <span class="masthead-name">공무원을 위한 n8n 업무 자동화</span>
-  <span class="masthead-meta">2일 과정</span>
+  <span class="masthead-meta">3일 과정</span>
 </header>
 
 <main class="home-wrap">
 
   <section class="hero">
-    <p class="eyebrow"><span>2일</span><span>12강</span><span>코딩 없음</span></p>
+    <p class="eyebrow"><span>3일</span><span>내 PC에 설치</span><span>코딩 없음</span></p>
     <h1 class="hero-title">손으로 옮겨 적던 일을<br>워크플로우 하나에 맡깁니다</h1>
     <p class="lead">민원이 접수되면 시트에 한 줄이 쌓이고, 담당자에게 메일이 가고,
       처리 마감이 캘린더에 잡히고, AI가 안내문 초안까지 씁니다.
-      이틀 동안 그 시스템을 직접 만듭니다.</p>
+      그 위에 공문 요약, 회의록 정리, 업무 안내 챗봇까지 — 사흘 동안 내 PC에서 직접 만듭니다.</p>
 
     <div class="hero-canvas">
       <div class="chain">
@@ -34,49 +34,48 @@
         <div class="chain-node"><span class="t">시트에 기록</span><span class="k">Google Sheets</span></div>
         <div class="chain-node"><span class="t">메일 발송</span><span class="k">Gmail</span></div>
         <div class="chain-node"><span class="t">마감 일정</span><span class="k">Google Calendar</span></div>
-        <div class="chain-node"><span class="t">안내문 초안</span><span class="k">Gemini</span></div>
+        <div class="chain-node"><span class="t">안내문 초안</span><span class="k">OpenAI</span></div>
       </div>
-      <p class="canvas-note">1일차가 끝나면 이 워크플로우가 손에 남습니다. 여덟 시간에 걸쳐 노드를 하나씩 얹어 만듭니다.</p>
+      <p class="canvas-note">2일차 오전이 끝나면 이 워크플로우가 손에 남습니다. 여덟 강에 걸쳐 노드를 하나씩 얹어 만듭니다.</p>
     </div>
 
     <p class="cta-row">
-      <a class="cta cta-go" href="prep/n8n-setup.html">n8n 접속 방법 보기</a>
+      <a class="cta cta-go" href="prep/docker.html">S1 Docker로 n8n 설치하기</a>
       <a class="cta" href="prep/day1.html">1일차 준비물</a>
-      <a class="cta" href="prep/day2.html">2일차 준비물</a>
-      <a class="cta" href="day1/01.html">01강 미리 보기</a>
-      <a class="cta" href="day2/p1.html">P1 미리 보기</a>
+      <a class="cta" href="prep/day2.html">2·3일차 준비물</a>
+      <a class="cta" href="downloads/n8n-setup.zip" download>설치 키트 내려받기</a>
     </p>
   </section>
 
   <section class="panel" id="prep" aria-labelledby="prep-h">
     <p class="panel-label">먼저</p>
     <h2 class="panel-title" id="prep-h">시작하기 전에</h2>
-    <p class="panel-lead">수업 시작 전에 각자 컴퓨터에서 끝내두어야 하는 준비입니다.
-      셋 다 하는 데 한 시간이 채 걸리지 않습니다.</p>
+    <p class="panel-lead">수업 전에 각자 확인해 두면 좋은 준비입니다. Docker 설치는 내려받기와 재부팅이 있어
+      <b>집에서 미리 해 오면</b> 첫날이 훨씬 여유롭습니다.</p>
     <ul class="rows">
-      <li><a href="prep/n8n-setup.html">
-        <span class="rows-n">접속</span>
-        <span class="rows-body">
-          <span class="t">n8n을 쓰는 두 가지 방법</span>
-          <span class="s">n8n 클라우드 · 내 컴퓨터에 설치</span>
-        </span>
-        <span class="rows-d">먼저 읽기</span>
-      </a></li>
       <li><a href="prep/day1.html">
         <span class="rows-n">준비 ①</span>
         <span class="rows-body">
           <span class="t">1일차 준비물</span>
-          <span class="s">구글 계정과 시트, n8n 접속, Gemini API 키</span>
+          <span class="s">구글 계정과 시트, (가능하면) Docker 설치</span>
         </span>
         <span class="rows-d">40분</span>
       </a></li>
       <li><a href="prep/day2.html">
         <span class="rows-n">준비 ②</span>
         <span class="rows-body">
-          <span class="t">2일차 준비물</span>
-          <span class="s">텔레그램 봇 만들기</span>
+          <span class="t">2·3일차 준비물</span>
+          <span class="s">OpenAI 크레딧 충전, 텔레그램 봇 — 1일차 끝 숙제</span>
         </span>
-        <span class="rows-d">20분</span>
+        <span class="rows-d">30분</span>
+      </a></li>
+      <li><a href="prep/n8n-setup.html">
+        <span class="rows-n">접속</span>
+        <span class="rows-body">
+          <span class="t">n8n을 쓰는 두 가지 방법</span>
+          <span class="s">내 PC에 Docker로 설치(기본) · 클라우드(대안)</span>
+        </span>
+        <span class="rows-d">읽기</span>
       </a></li>
       <li><a href="prep/glossary.html">
         <span class="rows-n">참고</span>
@@ -99,10 +98,18 @@
 
   <section class="panel" id="day1" aria-labelledby="day1-h">
     <p class="panel-label">1일차</p>
-    <h2 class="panel-title" id="day1-h">민원 접수 자동화 시스템 만들기</h2>
-    <p class="panel-lead">여덟 강이 모두 <b>하나의 워크플로우</b>입니다. 매 시간 노드를 하나씩
-      얹어 앞 시간에 만든 것 위에 이어 붙입니다.</p>
+    <h2 class="panel-title" id="day1-h">내 PC에 n8n 설치하고 첫 자동화</h2>
+    <p class="panel-lead">설치 키트로 n8n을 켜고, 민원 접수 워크플로우를 시작합니다. 01~08강은 모두
+      <b>하나의 워크플로우</b>로, 매 시간 노드를 하나씩 얹어 키웁니다. 본 실습 약 4시간 40분.</p>
     <ol class="spine">
+      <li><a href="prep/docker.html">
+        <span class="spine-n">S1</span>
+        <span class="spine-body">
+          <span class="t">Docker로 n8n 설치하기</span>
+          <span class="s">더블클릭 두 번으로 내 PC에 n8n을 켭니다</span>
+        </span>
+        <span class="spine-k">Docker</span>
+      </a></li>
       <li><a href="day1/01.html">
         <span class="spine-n">01</span>
         <span class="spine-body">
@@ -118,6 +125,14 @@
           <span class="s">앞 노드의 값을 뒤 노드에서 꺼내 씁니다</span>
         </span>
         <span class="spine-k">{{ }}</span>
+      </a></li>
+      <li><a href="prep/google.html">
+        <span class="spine-n">S2</span>
+        <span class="spine-body">
+          <span class="t">구글 연결 준비</span>
+          <span class="s">내 n8n이 구글 서비스를 쓰도록 등록증을 만듭니다</span>
+        </span>
+        <span class="spine-k">Google Cloud</span>
       </a></li>
       <li><a href="day1/03.html">
         <span class="spine-n">03</span>
@@ -135,6 +150,23 @@
         </span>
         <span class="spine-k">Gmail</span>
       </a></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="day2" aria-labelledby="day2-h">
+    <p class="panel-label">2일차</p>
+    <h2 class="panel-title" id="day2-h">민원 시스템 완성과 AI 실무 프로젝트</h2>
+    <p class="panel-lead">오전에는 1일차 워크플로우에 일정·AI·분기·폼을 얹어 민원 접수 시스템을 완성하고,
+      오후에는 그 조각을 조합해 실무 자동화를 만듭니다. 본 실습 약 5시간.</p>
+    <ol class="spine">
+      <li><a href="prep/openai.html">
+        <span class="spine-n">S3</span>
+        <span class="spine-body">
+          <span class="t">OpenAI API 키</span>
+          <span class="s">AI를 쓰기 위한 열쇠를 만들고 등록합니다</span>
+        </span>
+        <span class="spine-k">OpenAI</span>
+      </a></li>
       <li><a href="day1/05.html">
         <span class="spine-n">05</span>
         <span class="spine-body">
@@ -149,7 +181,7 @@
           <span class="t">AI 안내문 자동 생성</span>
           <span class="s">민원 내용에 맞춘 안내문 초안을 받습니다</span>
         </span>
-        <span class="spine-k">Gemini</span>
+        <span class="spine-k">OpenAI</span>
       </a></li>
       <li><a href="day1/07.html">
         <span class="spine-n">07</span>
@@ -163,42 +195,68 @@
         <span class="spine-n">08</span>
         <span class="spine-body">
           <span class="t">입력 폼으로 실제 접수받기</span>
-          <span class="s">주소만 알려주면 누구나 접수할 수 있습니다</span>
+          <span class="s">폼 주소를 열면 바로 접수할 수 있습니다</span>
         </span>
         <span class="spine-k">Form Trigger</span>
       </a></li>
     </ol>
-  </section>
-
-  <section class="panel" id="day2" aria-labelledby="day2-h">
-    <p class="panel-label">2일차</p>
-    <h2 class="panel-title" id="day2-h">업무별 자동화 프로젝트</h2>
-    <p class="panel-lead">1일차에서 배운 것을 조합해 실제 업무에 바로 쓸 수 있는 자동화를
-      네 가지 만듭니다. 네 프로젝트는 서로 독립적이라 필요한 것부터 골라 만들어도 됩니다.</p>
     <ul class="projects">
       <li><a href="day2/p1.html">
         <span class="tag">P1</span>
         <span class="t">공문서 요약과 기한 등록</span>
         <span class="s">PDF를 올리면 다섯 줄 요약은 텔레그램으로, 제출 기한은 캘린더로 자동 등록됩니다.</span>
-        <span class="k">Form · Extract from File · Gemini · Calendar · Telegram</span>
+        <span class="k">Form · Extract from File · OpenAI · Calendar · Telegram</span>
       </a></li>
       <li><a href="day2/p2.html">
         <span class="tag">P2</span>
         <span class="t">매일 아침 민원 브리핑 봇</span>
-        <span class="s">매일 아침 9시, 쌓인 민원을 종류별로 정리해 메일로 보냅니다.</span>
-        <span class="k">Schedule · Google Sheets · Aggregate · Gmail</span>
+        <span class="s">매일 아침 9시, 쌓인 민원을 종류별로 정리해 메일과 텔레그램으로 보냅니다.</span>
+        <span class="k">Schedule · Google Sheets · Aggregate · OpenAI · Gmail</span>
       </a></li>
       <li><a href="day2/p3.html">
         <span class="tag">P3</span>
+        <span class="t">보도자료 초안 작성기</span>
+        <span class="s">사업 개요를 폼에 적으면 보도자료 초안과 SNS 홍보 문구 세 가지를 메일로 받습니다.</span>
+        <span class="k">Form · OpenAI × 2 · Merge · Gmail</span>
+      </a></li>
+    </ul>
+  </section>
+
+  <section class="panel" id="day3" aria-labelledby="day3-h">
+    <p class="panel-label">3일차</p>
+    <h2 class="panel-title" id="day3-h">내 업무에 바로 쓰는 자동화</h2>
+    <p class="panel-lead">엑셀·설문·공문 묶음·회의 녹음처럼 매일 만지는 자료를 다루고, 마지막에는 스스로 도구를 골라 쓰는
+      AI 업무 도우미를 만듭니다. 다섯 프로젝트는 서로 독립적이라 필요한 것부터 골라도 됩니다. 본 실습 약 5시간.</p>
+    <ul class="projects">
+      <li><a href="day3/p4.html">
+        <span class="tag">P4</span>
         <span class="t">엑셀 오류 찾기</span>
         <span class="s">집행내역 엑셀을 올리면 한도 초과·증빙 누락 건만 골라 AI 점검 보고서를 메일로 보냅니다.</span>
-        <span class="k">Form · Extract from File · Filter · Gemini · Gmail</span>
+        <span class="k">Form · Extract from File · Filter · OpenAI · Gmail</span>
       </a></li>
-      <li><a href="day2/p4.html">
-        <span class="tag">P4</span>
+      <li><a href="day3/p5.html">
+        <span class="tag">P5</span>
         <span class="t">설문조사 자동 분석 및 보고서</span>
-        <span class="s">Google Form으로 데이터를 수집하고 n8n과 Gemini로 통계 분석과 자동 이메일 보고서를 만듭니다.</span>
-        <span class="k">Google Sheets · Code · Gemini · Gmail</span>
+        <span class="s">Google Form 응답을 모아 통계와 AI 분석이 담긴 보고서 메일을 자동으로 만듭니다.</span>
+        <span class="k">Google Sheets · Code · OpenAI · Gmail</span>
+      </a></li>
+      <li><a href="day3/p6.html">
+        <span class="tag">P6</span>
+        <span class="t">내 PC 폴더 공문 일괄 요약</span>
+        <span class="s">폴더에 넣어 둔 PDF 공문을 한꺼번에 읽어 제목·기관·기한·요약을 엑셀 한 장으로 저장합니다.</span>
+        <span class="k">Read Files · Extract from File · OpenAI · Convert to File</span>
+      </a></li>
+      <li><a href="day3/p7.html">
+        <span class="tag">P7</span>
+        <span class="t">회의 녹음 → 회의록 자동 작성</span>
+        <span class="s">녹음 파일을 올리면 받아쓰기, 회의록 정리, 할 일 목록 기록까지 한 번에 끝납니다.</span>
+        <span class="k">Form · OpenAI 음성 인식 · OpenAI · Google Sheets · Gmail</span>
+      </a></li>
+      <li><a href="day3/p8.html">
+        <span class="tag">P8</span>
+        <span class="t">업무 도우미 AI 챗봇</span>
+        <span class="s">채팅으로 물으면 AI 에이전트가 업무 안내 시트를 찾아 담당자·기한·근거까지 답합니다.</span>
+        <span class="k">Chat Trigger · AI Agent · Google Sheets Tool</span>
       </a></li>
     </ul>
   </section>
@@ -206,7 +264,7 @@
   <section class="panel" id="extra" aria-labelledby="extra-h">
     <p class="panel-label">추가자료</p>
     <h2 class="panel-title" id="extra-h">더 해보기 — 독립 실습</h2>
-    <p class="panel-lead">1일차·2일차 노드를 그대로 조합하는 독립 실습입니다. 1·2일차를 마친 뒤
+    <p class="panel-lead">배운 노드를 그대로 조합하는 독립 실습입니다. 시간이 남거나 수업이 끝난 뒤
       골라서 진행하세요.</p>
     <ul class="projects">
       <li><a href="extra/students.html">
@@ -227,7 +285,7 @@
   <section class="panel" id="wrapup" aria-labelledby="wrapup-h">
     <p class="panel-label">마무리</p>
     <h2 class="panel-title" id="wrapup-h">내 업무로 가져가기</h2>
-    <p class="panel-lead">2일차 마지막 시간에 하고, 수업이 끝난 뒤에도 계속 쓰는 자료입니다.</p>
+    <p class="panel-lead">3일차 마지막 시간에 하고, 수업이 끝난 뒤에도 계속 쓰는 자료입니다.</p>
     <ul class="rows">
       <li><a href="wrapup/my-workflow.html">
         <span class="rows-n">마무리</span>
@@ -235,7 +293,7 @@
           <span class="t">내 업무 자동화 설계</span>
           <span class="s">반복 업무를 고르고 부품으로 설계하는 워크시트 — 인쇄해서 쓰세요</span>
         </span>
-        <span class="rows-d">25분</span>
+        <span class="rows-d">30분</span>
       </a></li>
       <li><a href="roadmap.html">
         <span class="rows-n">다음</span>
@@ -248,10 +306,10 @@
       <li><a href="troubleshoot.html">
         <span class="rows-n">참고</span>
         <span class="rows-body">
-          <span class="t">막힐 때 보는 오류 10선</span>
-          <span class="s">수업 중에도 수업 후에도 — 가장 자주 막히는 열 가지</span>
+          <span class="t">막힐 때 보는 오류 모음</span>
+          <span class="s">설치·연결·AI — 수업 중에도 수업 후에도 가장 자주 막히는 곳</span>
         </span>
-        <span class="rows-d">10선</span>
+        <span class="rows-d">모음</span>
       </a></li>
     </ul>
   </section>
@@ -259,19 +317,18 @@
   <section class="panel panel-plain" aria-labelledby="check-h">
     <h2 class="panel-title" id="check-h">시작하기 전에 확인할 것</h2>
     <div class="note warn">
-      <b>n8n 접속 주소가 없으면 01강을 시작할 수 없습니다</b>
-      <p><a href="prep/n8n-setup.html">n8n을 쓰는 두 가지 방법</a>에서 클라우드 가입이나
-        내 컴퓨터 설치 중 하나를 골라 먼저 마쳐두세요. 수업 중에는 가입만 하면 되는
-        <b>n8n 클라우드</b>를 권합니다.</p>
-      <p>구글 계정이 없으면 03강부터, Gemini API 키가 없으면 06강부터 진행할 수 없습니다.
-        <a href="prep/day1.html">1일차 준비물</a>에서 한 번에 확인할 수 있습니다.</p>
+      <b>n8n이 켜져 있어야 01강을 시작할 수 있습니다</b>
+      <p><a href="prep/docker.html">S1 Docker로 n8n 설치하기</a>를 따라 <code class="val">http://localhost:5678</code>에 로그인할 수 있으면 준비 끝입니다.
+        기관 PC는 설치 권한이 막혀 있는 경우가 많으니 <b>관리자 권한이 있는 노트북</b>을 가져오세요.</p>
+      <p>구글 계정이 없으면 03강부터, OpenAI 크레딧이 없으면 06강부터 진행할 수 없습니다.
+        <a href="prep/day1.html">1일차 준비물</a>과 <a href="prep/day2.html">2·3일차 준비물</a>에서 한 번에 확인할 수 있습니다.</p>
     </div>
   </section>
 
 </main>
 
 <footer class="home-foot">
-  <p>공무원을 위한 n8n 업무 자동화 · 2일 과정</p>
+  <p>공무원을 위한 n8n 업무 자동화 · 3일 과정</p>
   <p>문의 <a href="mailto:kkt@inhatc.ac.kr">kkt@inhatc.ac.kr</a></p>
   <p><a href="downloads/n8n-textbook.pdf" download="공무원을 위한 n8n(업무 자동화 실습 교재).pdf">강의자료 전체 PDF 내려받기</a> · 최신 수정 내용 반영본</p>
 </footer>

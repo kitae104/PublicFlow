@@ -1,0 +1,24 @@
+# 공무원을 위한 n8n — 수업용 Docker Compose 설정
+# 직접 실행할 필요 없습니다. 2_start_n8n.bat 이 이 파일을 읽어 n8n 을 켭니다.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - TZ=Asia/Seoul
+      - GENERIC_TIMEZONE=Asia/Seoul
+      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+    volumes:
+      # 워크플로우·계정·자격증명이 저장되는 곳 (지우면 모든 작업이 사라집니다)
+      - n8n_data:/home/node/.n8n
+      # 이 폴더의 n8n-files  =  n8n 안의 /home/node/.n8n-files
+      # (n8n 의 파일 읽기·쓰기 노드는 이 경로만 쓸 수 있습니다)
+      - ./n8n-files:/home/node/.n8n-files
+
+volumes:
+  n8n_data:

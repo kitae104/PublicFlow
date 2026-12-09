@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="assets/img/n8n-logo.svg">
-<title>막힐 때 보는 오류 10선 — 공무원을 위한 n8n</title>
+<title>막힐 때 보는 오류 모음 — 공무원을 위한 n8n</title>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/lecture.css">
 </head>
@@ -14,8 +14,8 @@
   <nav class="crumb"><a href="index.html">목차</a> › 막힐 때</nav>
 
   <header class="page-head">
-    <h1>막힐 때 보는 오류 10선</h1>
-    <p class="sub">수업 중 가장 자주 나오는 막힘 열 가지 — 손을 들기 전에 먼저 보세요</p>
+    <h1>막힐 때 보는 오류 모음</h1>
+    <p class="sub">설치부터 AI까지 가장 자주 나오는 막힘 — 손을 들기 전에 먼저 보세요</p>
   </header>
 
   <section class="sec" id="first">
@@ -31,7 +31,7 @@
   </section>
 
   <section class="sec" id="top10">
-    <h2 class="sec-title">자주 막히는 열 가지</h2>
+    <h2 class="sec-title">자주 막히는 곳</h2>
     <div class="tbl-wrap">
     <table class="tbl">
       <thead><tr><th>#</th><th>이렇게 보인다</th><th>대개 이것 때문</th><th>이렇게 한다</th></tr></thead>
@@ -61,9 +61,9 @@
           <td>기관(@korea.kr 등) 계정이라 관리자가 외부 앱 연결을 막아 둠</td>
           <td><b>개인 Gmail</b> 계정으로 다시 연결합니다. <a href="prep/day1.html#google-account">준비물 ① 구글 계정</a></td></tr>
         <tr><td>7</td>
-          <td><b>Gemini 모델</b>을 못 찾는다 / 할당량 초과</td>
-          <td>모델을 직접 고르지 않았거나, 무료 사용량을 넘김</td>
-          <td><code class="val">Model</code> 목록에서 <code class="val">models/gemini-3.5-flash-lite</code>를 직접 고릅니다. 초과라면 <code class="val">models/gemini-3.1-flash-lite</code>로 바꾸거나 잠시 뒤 다시</td></tr>
+          <td>AI 노드에서 <b>429</b> / <b>401</b> 오류</td>
+          <td>429는 OpenAI 크레딧이 없거나 다 씀, 401은 API 키 오타·삭제된 키</td>
+          <td>429면 <a href="prep/openai.html#credit">S3 ① 크레딧 충전</a>, 401이면 새 키를 만들어 자격증명에 다시 붙여넣습니다. <code class="val">gpt-5-mini</code>는 답에 5~20초 걸리는 게 정상</td></tr>
         <tr><td>8</td>
           <td>시트 값이 <b>엉뚱한 칸</b>에 들어가거나 비어 있다</td>
           <td>시트 머리글(1행)과 노드의 열 이름 철자가 다름</td>
@@ -76,6 +76,22 @@
           <td>고쳤는데 <b>똑같이 나온다</b></td>
           <td>저장하지 않았거나, 앞 노드의 이전 결과가 그대로 남아 있음</td>
           <td><code class="val">Ctrl</code>+<code class="val">S</code>로 저장한 뒤 <code class="val">Execute workflow</code>로 처음부터 다시 실행합니다. 이미 게시한 워크플로우는 고친 뒤 <code class="val">Publish</code>를 다시 눌러야 반영됩니다</td></tr>
+        <tr><td>11</td>
+          <td><code class="val">localhost:5678</code>이 <b>열리지 않는다</b></td>
+          <td>아침에 n8n을 켜지 않았거나, Docker Desktop이 아직 켜지는 중</td>
+          <td><code class="val">2_start_n8n.bat</code>을 더블클릭하고 30초 기다립니다. 자세한 것은 <a href="prep/docker.html#trouble">S1 안 될 때</a></td></tr>
+        <tr><td>12</td>
+          <td>구글 로그인에서 <b>403 access_denied</b> / <b>redirect_uri_mismatch</b></td>
+          <td>테스트 사용자에 내 계정이 없음 / 리디렉션 URI 오타</td>
+          <td><a href="prep/google.html#consent">S2 C단계</a>에서 테스트 사용자 추가, <a href="prep/google.html#client">D단계</a>의 URI를 <code class="val">http://localhost:5678/rest/oauth2-credential/callback</code>으로</td></tr>
+        <tr><td>13</td>
+          <td>며칠 뒤 구글 노드가 <b>invalid_grant</b>로 실패</td>
+          <td>테스트 상태 구글 앱의 로그인은 7일간만 유지됨</td>
+          <td>해당 자격증명을 열어 <code class="val">Sign in with Google</code>을 다시 누릅니다</td></tr>
+        <tr><td>14</td>
+          <td>파일 노드에서 <b>Access to the file is not allowed</b></td>
+          <td>n8n은 <code class="val">/home/node/.n8n-files</code> 아래만 읽고 쓸 수 있음</td>
+          <td>경로를 <code class="val">/home/node/.n8n-files/…</code>로 시작하게 고치고, 파일은 키트의 <code class="val">n8n-files</code> 폴더에 넣습니다</td></tr>
       </tbody>
     </table>
     </div>

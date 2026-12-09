@@ -1,0 +1,144 @@
+{
+  "name": "[공무원] 3일차 P8 업무 도우미 AI 챗봇",
+  "nodes": [
+    {
+      "parameters": {
+        "public": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3c9a7e21-5b84-4f06-a1d2-9f0e6b7c4d38",
+      "id": "d3-p8-chat",
+      "name": "채팅 시작"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "당신은 가람구청의 '업무 안내 도우미'입니다. 직원과 구민의 질문에 친절한 존댓말로 답합니다.\n\n[반드시 지킬 규칙]\n1. 질문을 받으면 먼저 '업무 안내 시트 조회' 도구로 업무안내 표를 조회하고, 표에 적힌 내용만으로 답합니다.\n2. 표에 없는 업무이거나 표만으로 답할 수 없으면 절대 지어내지 말고 \"업무안내 표에서 확인되지 않습니다. 정확한 내용은 담당부서에 문의해 주세요.\"라고 답합니다.\n3. 답할 때는 담당부서·담당자·내선·처리기한·근거를 함께 알려 줍니다.\n4. 주민등록번호·주소·전화번호 같은 개인정보는 묻지 않습니다. 사용자가 개인정보를 적으면 입력하지 않아도 된다고 안내합니다.\n5. 답은 5~7줄 안팎으로 짧고 알기 쉽게 씁니다."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        280,
+        0
+      ],
+      "id": "d3-p8-agent",
+      "name": "업무 도우미"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        220,
+        180
+      ],
+      "id": "d3-p8-model",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        180
+      ],
+      "id": "d3-p8-memory",
+      "name": "대화 기억"
+    },
+    {
+      "parameters": {
+        "toolDescription": "구청 업무안내 표(업무·담당부서·담당자·내선·처리기한·근거·안내문)를 읽어 옵니다. 업무에 관한 질문에 답하기 전에 항상 이 도구로 표를 조회하세요.",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "여기에_본인_시트_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "업무안내"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        540,
+        180
+      ],
+      "id": "d3-p8-sheet",
+      "name": "업무 안내 시트 조회"
+    }
+  ],
+  "connections": {
+    "채팅 시작": {
+      "main": [
+        [
+          {
+            "node": "업무 도우미",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "업무 도우미",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "대화 기억": {
+      "ai_memory": [
+        [
+          {
+            "node": "업무 도우미",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "업무 안내 시트 조회": {
+      "ai_tool": [
+        [
+          {
+            "node": "업무 도우미",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -14,10 +14,13 @@ OUT = ROOT / "print" / "공무원을 위한 n8n(업무 자동화 실습 교재).
 WEB = PUB / "downloads" / "n8n-textbook.pdf"  # 홈 화면 바닥글의 내려받기 링크
 
 ORDER = [
-    ("사전 준비", ["prep/n8n-setup.html", "prep/day1.html", "prep/day2.html",
+    ("사전 준비", ["prep/day1.html", "prep/day2.html", "prep/n8n-setup.html",
                   "prep/glossary.html", "prep/security.html"]),
-    ("Day 1", [f"day1/0{i}.html" for i in range(1, 9)]),
-    ("Day 2", [f"day2/p{i}.html" for i in range(1, 5)]),
+    ("Day 1", ["prep/docker.html", "day1/01.html", "day1/02.html", "prep/google.html",
+               "day1/03.html", "day1/04.html"]),
+    ("Day 2", ["prep/openai.html", "day1/05.html", "day1/06.html", "day1/07.html", "day1/08.html",
+               "day2/p1.html", "day2/p2.html", "day2/p3.html"]),
+    ("Day 3", [f"day3/p{i}.html" for i in range(4, 9)]),
     ("부록", ["extra/students.html", "extra/weather.html", "wrapup/my-workflow.html",
              "roadmap.html", "troubleshoot.html"]),
 ]

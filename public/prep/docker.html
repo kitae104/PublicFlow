@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/img/n8n-logo.svg">
+<title>S1 Docker로 n8n 설치하기 — 공무원을 위한 n8n</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lecture.css">
+</head>
+<body class="lecture-mode">
+<main class="wrap">
+
+  <nav class="crumb"><a href="../index.html">목차</a> › 1일차 › S1</nav>
+
+  <header class="page-head">
+    <h1>S1 Docker로 n8n 설치하기</h1>
+    <p class="sub">더블클릭 두 번으로 내 PC에 n8n을 켭니다 — 약 60분 (재부팅 1회)</p>
+  </header>
+
+  <section class="sec" id="summary">
+    <h2 class="sec-title">무엇을, 왜 하나요</h2>
+    <ul class="bullets">
+      <li>n8n은 브라우저로 여는 <b>웹 화면</b>입니다. 이 과정에서는 그 화면을 <b>내 PC 안에서</b> 띄웁니다 — 주소는 누구나 똑같이 <code class="val">http://localhost:5678</code></li>
+      <li>내 PC에서 돌리려면 <b>Docker</b>라는 "프로그램 상자 실행기"가 필요합니다. n8n은 그 상자 안에 들어 있어, 설치·업데이트·삭제가 깔끔합니다</li>
+      <li>명령어를 칠 필요가 없도록 <b>설치 키트</b>를 준비했습니다. 압축을 풀고 파일 두 개만 더블클릭하면 됩니다</li>
+      <li>비용 없음 · 기간 제한 없음 · 수업이 끝난 뒤에도 그대로 계속 쓸 수 있음</li>
+    </ul>
+    <div class="note tip">
+      <b>수업 전에 집에서 해 오면 가장 좋습니다</b>
+      Docker 내려받기(약 500MB)와 재부팅이 들어 있어, 강의실 와이파이에서 30명이 동시에 받으면 느립니다.
+      아래 ①~③을 미리 끝내고 오면 당일에는 ④만 확인하면 됩니다.
+    </div>
+  </section>
+
+  <section class="sec" id="overview">
+    <h2 class="sec-title">전체 순서</h2>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>단계</th><th>하는 일</th><th>시간</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>①</b></td><td>설치 키트 내려받아 압축 풀기</td><td>3분</td></tr>
+        <tr><td><b>②</b></td><td>가상화가 켜져 있는지 확인 (꺼져 있을 때만 BIOS 설정)</td><td>3~15분</td></tr>
+        <tr><td><b>③</b></td><td><code class="val">1_install.bat</code> 더블클릭 → 재부팅 → Docker Desktop 약관 동의</td><td>15~25분</td></tr>
+        <tr><td><b>④</b></td><td><code class="val">2_start_n8n.bat</code> 더블클릭 → n8n 계정 만들기</td><td>5~10분</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note warn">
+      <b>기관 업무용 PC는 설치가 막혀 있을 수 있습니다</b>
+      관리자 권한이 없거나 보안 프로그램이 가상화를 막는 PC가 많습니다. 개인 노트북을 쓰거나,
+      정보화 담당자에게 "Docker Desktop과 WSL2 설치"가 가능한지 미리 문의하세요.
+      Windows 10(2004 이상)·11, 메모리 8GB 이상을 권장합니다.
+    </div>
+  </section>
+
+  <section class="sec" id="kit">
+    <h2 class="sec-title">① 설치 키트 내려받기</h2>
+    <ol class="steps">
+      <li><span class="step-title">키트 내려받기</span>
+        아래 버튼으로 <code class="val">n8n-setup.zip</code>을 받습니다.
+        <a class="dl" href="../downloads/n8n-setup.zip" download>
+          설치 키트 내려받기 <span class="dl-name">n8n-setup.zip</span>
+        </a>
+      </li>
+      <li><span class="step-title">압축 풀기</span>
+        내려받은 파일을 오른쪽 클릭 → <code class="val">모두 압축 풀기</code> → 위치를 <b>바탕화면</b>으로 지정
+        <span class="hint">바탕화면에 <code class="val">n8n-setup</code> 폴더가 생기면 됩니다. 압축을 풀지 않고 zip 안에서 바로 실행하면 동작하지 않습니다.</span>
+      </li>
+      <li><span class="step-title">폴더 안 살펴보기</span>
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>파일</th><th>언제 쓰나</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="val">1_install.bat</code></td><td>처음 한 번 — Docker 설치</td></tr>
+            <tr><td><code class="val">2_start_n8n.bat</code></td><td>수업 때마다 — n8n 켜기</td></tr>
+            <tr><td><code class="val">3_stop_n8n.bat</code></td><td>n8n 끄기 (작업은 그대로 남음)</td></tr>
+            <tr><td><code class="val">4_update_n8n.bat</code></td><td>가끔 — 최신 버전으로 올리기</td></tr>
+            <tr><td><code class="val">5_backup_workflows.bat</code></td><td>가끔 — 모든 워크플로우를 파일로 백업</td></tr>
+            <tr><td><code class="val">n8n-files</code> 폴더</td><td>PC와 n8n이 함께 쓰는 폴더 (3일차 P6에서 사용)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </li>
+    </ol>
+    <figure class="capture" id="fig-docker-1">
+      <div class="capture-cap">[그림 S1-1] 바탕화면에 압축을 푼 <code class="val">n8n-setup</code> 폴더</div>
+      <div class="capture-guide">촬영 안내: 탐색기에서 n8n-setup 폴더를 열어 bat 파일 5개와 n8n-files·scripts 폴더가 보이게</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="virtualization">
+    <h2 class="sec-title">② 가상화가 켜져 있는지 확인</h2>
+    <p>Docker는 CPU의 <b>가상화</b> 기능을 씁니다. 대부분 이미 켜져 있으니 먼저 확인만 합니다.</p>
+    <ol class="steps">
+      <li><span class="step-title">작업 관리자 열기</span>
+        <code class="val">Ctrl</code> + <code class="val">Shift</code> + <code class="val">Esc</code> → 왼쪽 <code class="val">성능</code> → <code class="val">CPU</code>
+      </li>
+      <li><span class="step-title">가상화 항목 보기</span>
+        오른쪽 아래 <code class="val">가상화: 사용</code>이면 끝 — ③으로 갑니다
+        <span class="hint"><code class="val">사용 안 함</code>이면 아래 "꺼져 있을 때"를 따라 켭니다</span>
+      </li>
+    </ol>
+    <figure class="capture" id="fig-docker-2">
+      <div class="capture-cap">[그림 S1-2] 작업 관리자 › 성능 › CPU의 <code class="val">가상화: 사용</code></div>
+      <div class="capture-guide">촬영 안내: 작업 관리자 성능 탭 CPU 화면, 오른쪽 아래 가상화 항목에 빨간 상자</div>
+    </figure>
+    <div class="note">
+      <b>꺼져 있을 때 — BIOS에서 스위치 하나 켜기</b>
+      <p>① Windows <code class="val">설정</code> › <code class="val">시스템</code> › <code class="val">복구</code> › <code class="val">고급 시작 옵션</code> › <code class="val">지금 다시 시작</code>
+         → 파란 화면에서 <code class="val">문제 해결</code> › <code class="val">고급 옵션</code> › <code class="val">UEFI 펌웨어 설정</code> › <code class="val">다시 시작</code></p>
+      <p>② BIOS 메뉴(보통 <code class="val">Advanced</code> 또는 <code class="val">CPU Configuration</code>)에서 아래 이름을 찾아 <code class="val">Enabled</code>로 바꿉니다.
+         Intel: <code class="val">Intel Virtualization Technology</code>(VT-x) · AMD: <code class="val">SVM Mode</code></p>
+      <p>③ <code class="val">F10</code>(Save &amp; Exit)로 저장하고 재부팅 → 작업 관리자에서 다시 확인</p>
+      <p class="hint">PC를 켜자마자 누르는 키: 삼성·LG·Dell <code class="val">F2</code>, Lenovo <code class="val">F1</code>/<code class="val">F2</code>, HP <code class="val">F10</code>, 조립PC <code class="val">Del</code></p>
+    </div>
+  </section>
+
+  <section class="sec" id="install">
+    <h2 class="sec-title">③ Docker 설치 — 더블클릭 한 번</h2>
+    <ol class="steps">
+      <li><span class="step-title"><code class="val">1_install.bat</code> 더블클릭</span>
+        <code class="val">Windows의 PC 보호</code> 파란 창 → <code class="val">추가 정보</code> → <code class="val">실행</code>
+        → "디바이스를 변경할 수 있도록 허용" → <code class="val">예</code>
+        <span class="hint">수업용으로 직접 만든 스크립트라 서명이 없어서 나오는 경고입니다</span>
+      </li>
+      <li><span class="step-title">검은 창이 끝날 때까지 기다리기</span>
+        아래 다섯 단계가 자동으로 지나갑니다. 창을 닫지 마세요.
+        <div class="tbl-wrap">
+        <table class="tbl">
+          <tbody>
+            <tr><td><b>1/5</b></td><td>Windows 버전 확인</td></tr>
+            <tr><td><b>2/5</b></td><td>가상화 확인</td></tr>
+            <tr><td><b>3/5</b></td><td>WSL2 · 가상 머신 플랫폼 켜기</td></tr>
+            <tr><td><b>4/5</b></td><td>Docker Desktop 내려받아 설치 (가장 오래 걸림)</td></tr>
+            <tr><td><b>5/5</b></td><td>재부팅 안내</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </li>
+      <li><span class="step-title">재부팅</span>
+        <code class="val">지금 재부팅할까요? (Y/N)</code> → <code class="val">Y</code> → <code class="val">Enter</code>
+      </li>
+      <li><span class="step-title">Docker Desktop 처음 실행</span>
+        재부팅 후 시작 메뉴에서 <code class="val">Docker Desktop</code> 실행 → 약관 <code class="val">Accept</code>
+        → 로그인·설문 화면은 오른쪽 위 <code class="val">Skip</code>
+        <span class="hint">Docker 계정은 필요 없습니다</span>
+      </li>
+      <li><span class="step-title">성공 확인</span>
+        Docker Desktop 창 왼쪽 아래에 <code class="val">Engine running</code>(초록색)이 보이면 성공
+      </li>
+    </ol>
+    <figure class="capture" id="fig-docker-3">
+      <div class="capture-cap">[그림 S1-3] <code class="val">1_install.bat</code> 실행 화면 — 다섯 단계가 초록색 <code class="val">[OK]</code>로 지나감</div>
+      <div class="capture-guide">촬영 안내: 설치 스크립트 검은 창, 4/5 단계 진행 중 또는 5/5 재부팅 질문이 보이는 상태</div>
+    </figure>
+    <figure class="capture" id="fig-docker-4">
+      <div class="capture-cap">[그림 S1-4] Docker Desktop 왼쪽 아래의 <code class="val">Engine running</code></div>
+      <div class="capture-guide">촬영 안내: Docker Desktop 첫 화면, 왼쪽 아래 Engine running 표시에 빨간 상자</div>
+    </figure>
+    <div class="note">
+      <b>스크립트가 안 될 때 — 직접 설치</b>
+      <p>① 시작 버튼 오른쪽 클릭 → <code class="val">터미널(관리자)</code> → 아래 한 줄 입력 → 끝나면 재부팅</p>
+      <pre class="code-block">wsl --install --no-distribution</pre>
+      <p>② <code class="val">docker.com/products/docker-desktop</code>에서 <code class="val">Download for Windows – AMD64</code>를 받아 설치
+         (<code class="val">Use WSL 2 instead of Hyper-V</code> 체크 유지) → 재부팅 → Docker Desktop 실행 → <code class="val">Accept</code></p>
+      <p class="hint">Mac은 같은 페이지에서 칩(Apple Silicon/Intel)에 맞는 버전을 받아 설치한 뒤, ④에서 bat 대신 터미널에 <code class="val">cd ~/Desktop/n8n-setup</code> → <code class="val">docker compose up -d</code>를 입력합니다.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="start">
+    <h2 class="sec-title">④ n8n 켜고 계정 만들기</h2>
+    <ol class="steps">
+      <li><span class="step-title"><code class="val">2_start_n8n.bat</code> 더블클릭</span>
+        Docker가 꺼져 있으면 알아서 켜고, n8n을 내려받아 실행합니다
+        <span class="hint">처음 한 번은 내려받느라 2~5분 걸립니다. 다음부터는 30초 안팎</span>
+      </li>
+      <li><span class="step-title">브라우저가 자동으로 열림</span>
+        주소창에 <code class="val">http://localhost:5678</code> — 즐겨찾기에 넣어두세요
+        <span class="hint"><code class="val">localhost</code>는 "바로 이 컴퓨터"라는 뜻입니다. 그래서 옆 사람 PC에서는 내 n8n이 열리지 않습니다</span>
+      </li>
+      <li><span class="step-title">관리자 계정 만들기</span>
+        <code class="val">Set up owner account</code> 화면에 이메일·이름·비밀번호 입력 → <code class="val">Next</code>
+        <span class="hint">이 계정은 <b>내 PC 안에만</b> 저장됩니다. 비밀번호는 8자 이상, 숫자와 대문자 하나 이상 — 꼭 메모해 두세요</span>
+      </li>
+      <li><span class="step-title">설문과 라이선스 창</span>
+        설문은 아무거나 고르거나 <code class="val">Skip</code>. "무료 라이선스 키 받기"는 이메일을 넣어 받아두면 폴더·디버그 같은 몇몇 기능이 열립니다(선택)
+      </li>
+      <li><span class="step-title">성공 확인</span>
+        워크플로우 목록 화면(<code class="val">Overview</code>)이 보이면 준비 끝 — 01강으로 갑니다
+      </li>
+    </ol>
+    <figure class="capture" id="fig-docker-5">
+      <div class="capture-cap">[그림 S1-5] <code class="val">http://localhost:5678</code>의 <code class="val">Set up owner account</code> 화면</div>
+      <div class="capture-guide">촬영 안내: 처음 접속했을 때의 관리자 계정 만들기 화면, 주소창이 보이게</div>
+    </figure>
+    <figure class="capture" id="fig-docker-6">
+      <div class="capture-cap">[그림 S1-6] 로그인 후 보이는 워크플로우 목록(<code class="val">Overview</code>) 화면</div>
+      <div class="capture-guide">촬영 안내: 계정 생성 직후 빈 Overview 화면 전체</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="daily">
+    <h2 class="sec-title">앞으로 수업할 때</h2>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>하고 싶은 것</th><th>더블클릭할 파일</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>n8n 켜기 (아침마다)</td><td><code class="val">2_start_n8n.bat</code></td></tr>
+        <tr><td>n8n 끄기</td><td><code class="val">3_stop_n8n.bat</code> — 끄지 않고 PC를 꺼도 괜찮습니다</td></tr>
+        <tr><td>최신 버전으로 올리기</td><td><code class="val">4_update_n8n.bat</code></td></tr>
+        <tr><td>워크플로우 백업</td><td><code class="val">5_backup_workflows.bat</code> → <code class="val">n8n-files\backup</code> 폴더에 저장</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note tip">
+      <b>내 작업은 어디에 저장되나요</b>
+      워크플로우·자격증명은 Docker 안의 저장 공간(<code class="val">n8n_data</code>)에 남아, n8n을 끄거나 업데이트하거나 PC를 재부팅해도 사라지지 않습니다.
+    </div>
+    <div class="note warn">
+      <b>절대 하지 마세요</b>
+      Docker Desktop의 <code class="val">Volumes</code>에서 <code class="val">n8n_data</code>를 삭제하거나 <code class="val">docker compose down -v</code>처럼 <code class="val">-v</code>를 붙여 실행하면
+      모든 워크플로우와 계정이 지워집니다. 중요한 작업은 <code class="val">5_backup_workflows.bat</code>으로 백업해 두세요.
+    </div>
+    <div class="note">
+      <b><code class="val">n8n-files</code> 폴더 = n8n 안의 <code class="val">/home/node/.n8n-files</code></b>
+      n8n은 상자 안에서 돌기 때문에 내 PC의 파일을 마음대로 볼 수 없습니다. 키트 폴더의 <code class="val">n8n-files</code>만 n8n과 함께 쓰는 통로이고,
+      n8n 안에서는 <code class="val">/home/node/.n8n-files</code>라는 이름으로 보입니다. 3일차 P6에서 이 통로로 PDF를 읽고 엑셀을 저장합니다.
+    </div>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2 class="sec-title">안 될 때</h2>
+    <p><b><code class="val">Virtualization support not detected</code> / <code class="val">WSL 2 is not installed</code></b> — 가상화가 꺼져 있거나 WSL 설치가 덜 끝났습니다.
+       ②에서 가상화를 확인 → <code class="val">1_install.bat</code>을 한 번 더 실행 → 재부팅. 그래도 안 되면 <code class="val">터미널(관리자)</code>에서 <code class="val">wsl --update</code> 후 재부팅.</p>
+    <p><b>Docker Desktop이 <code class="val">Starting…</code>에서 멈춤</b> — 2~3분 기다린 뒤, 작업 표시줄의 고래 아이콘 오른쪽 클릭 → <code class="val">Restart</code>. 그래도 안 되면 PC 재부팅.
+       기관 PC라면 보안 프로그램이 막는 경우가 많습니다.</p>
+    <p><b><code class="val">Docker 가 시작되지 않았습니다</code> (start 창)</b> — Docker Desktop을 한 번 직접 열어 약관 <code class="val">Accept</code>를 했는지 확인하고 다시 실행하세요.</p>
+    <p><b><code class="val">port is already allocated</code> / 5678 포트 사용 중</b> — n8n이 이미 켜져 있을 수 있습니다. 먼저 <code class="val">http://localhost:5678</code>을 열어 보고,
+       안 열리면 <code class="val">3_stop_n8n.bat</code> → <code class="val">2_start_n8n.bat</code> 순서로 다시 켭니다.</p>
+    <p><b><code class="val">permission denied ... docker_engine</code></b> — 설치 스크립트가 내 계정에 Docker 사용 권한을 주었지만 다시 로그인해야 적용됩니다. 로그아웃 후 로그인(또는 재부팅).</p>
+    <p><b>브라우저에 "사이트에 연결할 수 없음"</b> — n8n이 켜지는 중일 수 있습니다. 30초 뒤 새로고침. 계속되면 Docker Desktop › <code class="val">Containers</code>에서 <code class="val">n8n</code>이 초록색(Running)인지 확인합니다.</p>
+    <p><b>관리자 비밀번호를 잊음</b> — 강사에게 알려 주세요. 컨테이너 안에서 계정을 초기화할 수 있습니다(워크플로우는 유지).</p>
+    <p class="hint">그 밖의 오류는 <a href="../troubleshoot.html">막힐 때 보는 오류 모음</a>을 보세요.</p>
+  </section>
+
+  <nav class="pager">
+    <a href="day1.html">← 1일차 준비물</a>
+    <a href="../day1/01.html">01 첫 워크플로우 →</a>
+  </nav>
+
+</main>
+</body>
+</html>

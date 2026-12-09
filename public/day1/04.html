@@ -51,7 +51,8 @@
         <code class="val">샘플 민원</code> 오른쪽 <code class="val">+</code> → <code class="val">Gmail</code>
       </li>
       <li><span class="step-title">자격증명 연결하기</span>
-        <code class="val">Sign in with Google</code> → 같은 계정 선택 → 허용 → <code class="val">Gmail account</code> 생성(03강과 별개)
+        <code class="val">Create new credential</code> → 03강과 <b>같은</b> <code class="val">Client ID</code>·<code class="val">Client Secret</code> 붙여넣기 → <code class="val">Sign in with Google</code> → 같은 계정 선택 → 허용 → <code class="val">Gmail account</code> 생성(03강과 별개)
+        <span class="hint">로그인 창에서 "메일 보내기" 권한 체크를 빼먹으면 발송이 실패합니다 — <code class="val">모두 선택</code></span>
       </li>
       <li><span class="step-title">받는 사람 입력하기</span>
         <code class="val">To</code> 표현식 전환 → <code class="val">{{ $json.이메일 }}</code>
@@ -172,7 +173,7 @@
 
   <nav class="pager">
     <a href="03.html">← 03 구글 시트에 자동 기록</a>
-    <a href="05.html">05 캘린더 일정 자동 생성 →</a>
+    <a href="../prep/openai.html">2일차 S3 OpenAI API 키 →</a>
   </nav>
 
 </main>

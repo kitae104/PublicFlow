@@ -28,7 +28,7 @@
     </ul>
     <div class="note tip">
       <b>새로 배우는 것</b> — AI에게 글을 쓰게 하는 대신 <b>글에서 필요한 값만 뽑게 하는</b>
-      <code class="val">Information Extractor</code>입니다. 뽑은 날짜는 1일차 05강에서 만든 캘린더 일정 노드에 그대로 넘깁니다.
+      <code class="val">Information Extractor</code>입니다. 뽑은 날짜는 05강에서 만든 캘린더 일정 노드에 그대로 넘깁니다.
     </div>
     <div class="note tip">
       <b>요약은 판단을 대신하지 않습니다</b>
@@ -38,14 +38,14 @@
 
   <section class="sec" id="goal">
     <h2 class="sec-title">이번 시간에 만들 것</h2>
-    <p>폼에 PDF 공문서를 올리면 텍스트를 뽑아내 두 갈래로 일을 시키는 독립 프로젝트를 만듭니다. 1일차와 달리 처음부터 새로 만드는 워크플로우입니다.</p>
+    <p>폼에 PDF 공문서를 올리면 텍스트를 뽑아내 두 갈래로 일을 시키는 독립 프로젝트를 만듭니다. 01~08강과 달리 처음부터 새로 만드는 워크플로우입니다.</p>
     <ul class="bullets">
       <li><b>위 갈래</b> — AI가 다섯 줄로 요약해 텔레그램으로 보냄</li>
       <li><b>아래 갈래</b> — AI가 제목·제출 기한·담당부서·필요조치를 뽑아 구글 캘린더에 일정으로 등록</li>
     </ul>
     <div class="note warn">
       <b>텔레그램 봇과 구글 캘린더 필요</b>
-      <a href="../prep/day2.html">준비물 ② 텔레그램 봇 만들기</a>에서 봇 토큰·chat id 확인. 캘린더는 1일차 05강에서 연결한 것을 그대로 씁니다.
+      <a href="../prep/day2.html">준비물 ② 텔레그램 봇 만들기</a>에서 봇 토큰·chat id 확인. 캘린더는 05강에서 연결한 것을 그대로 씁니다.
     </div>
     <p>연습용 공문은 <b>가상의 공문 한 장</b>입니다. 날짜가 네 개 들어 있어서 AI가 그중 <b>제출 기한</b>을 제대로 고르는지 확인할 수 있습니다.</p>
     <a class="dl" href="../downloads/day2-p1-sample.pdf" download>
@@ -57,10 +57,9 @@
     </div>
     <figure class="capture" id="fig-d2-p1-1">
       <div class="capture-cap">[그림 P1-1] 완성 — <code class="val">PDF 텍스트 추출</code>에서 선이 두 갈래로 나뉘는 모습</div>
-      <!-- 캡처 위치: 완성된 P1 캔버스 전체 — 공문서 업로드 폼 → PDF 텍스트 추출, 이어서 (위) AI 요약 → 텔레그램 발송, (아래) 기한 추출 → 기한 일정 등록. 각 AI 노드 아래에 Gemini 모델이 매달린 모습 -->
-      <img src="../assets/img/fig-d2-p1-1.png" alt="완성 — PDF 텍스트 추출에서 선이 두 갈래로 나뉘는 모습">
+      <div class="capture-guide">촬영 안내: 완성된 P1 캔버스 전체 — 공문서 업로드 폼 → PDF 텍스트 추출, (위) AI 요약 → 텔레그램 발송, (아래) 기한 추출 → 기한 일정 등록. 각 AI 노드 아래 OpenAI Chat Model·OpenAI Chat Model1이 매달린 모습</div>
     </figure>
-    <p class="hint">1일차 결정과 같은 <b>부챗살 구조</b>입니다. 한쪽이 실패해도 다른 쪽은 영향을 받지 않습니다.</p>
+    <p class="hint">01~08강 워크플로우와 같은 <b>부챗살 구조</b>입니다. 한쪽이 실패해도 다른 쪽은 영향을 받지 않습니다.</p>
   </section>
 
   <section class="sec" id="steps">
@@ -125,10 +124,10 @@
 {{ $json.text }}</pre>
       </li>
 
-      <li><span class="step-title">Gemini 모델 붙이고 모델 이름 고르기</span>
-        아래쪽 <code class="val">+</code> → <code class="val">Google Gemini Chat Model</code> → 자격증명 재사용 → <code class="val">models/gemini-3.5-flash-lite</code> 직접 선택
-        <div class="note warn">
-          <b>모델은 이번에도 직접 골라야 함</b> — preview 모델은 예고 없이 사라질 수 있음
+      <li><span class="step-title">OpenAI 모델 붙이고 모델 확인하기</span>
+        아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code> → <code class="val">OpenAI Chat Model</code> → 자격증명은 06강에서 만든 <code class="val">OpenAI account</code> 선택 → <code class="val">Model</code>이 <code class="val">gpt-5-mini</code>인지 확인
+        <div class="note">
+          <b>자격증명은 다시 만들지 않음</b> — 목록에 <code class="val">OpenAI account</code>가 보이면 고르기만. 없으면 <code class="val">Create new credential</code>에 <a href="../prep/openai.html#key">준비 S3</a>의 키 붙여넣기
         </div>
       </li>
 
@@ -172,11 +171,11 @@
           <b>설명이 곧 지시문입니다</b>
           AI는 <code class="val">Name</code>이 아니라 <b><code class="val">Description</code>을 읽고</b> 값을 고릅니다. 공문에는 날짜가 여러 개 나오므로,
           <code class="val">제출기한</code> 설명을 "마감 날짜"라고 구체적으로 적고 다른 날짜와 구분하라고 알려 줘야 합니다.
-          1일차 06강의 프롬프트와 같은 원리입니다.
+          06강의 프롬프트와 같은 원리입니다.
         </div>
-        <p>아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code>에서 <code class="val">Google Gemini Chat Model</code>을 달고,
-           <code class="val">models/gemini-3.5-flash-lite</code>를 직접 고릅니다. 이 노드의 이름은 자동으로
-           <code class="val">Google Gemini Chat Model1</code>이 됩니다. 그대로 두세요.</p>
+        <p>아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code>에서 <code class="val">OpenAI Chat Model</code>을 달고,
+           자격증명 <code class="val">OpenAI account</code>, 모델 <code class="val">gpt-5-mini</code>를 확인합니다. 이 노드의 이름은 자동으로
+           <code class="val">OpenAI Chat Model1</code>이 됩니다. 그대로 두세요.</p>
         <p>실행 후 OUTPUT을 보면 <code class="val">output</code> 아래에 네 개 값이 나옵니다. <code class="val">제출기한</code>이 <code class="val">2026-12-18</code>인지 확인하세요.</p>
         <figure class="capture" id="fig-d2-p1-6">
           <div class="capture-cap">[그림 P1-6] <code class="val">기한 추출</code> OUTPUT — <code class="val">output</code> 아래 네 개 값</div>
@@ -188,7 +187,7 @@
 
       <li><span class="step-title">제출 기한을 캘린더에 등록하기</span>
         <code class="val">기한 추출</code> 오른쪽 <code class="val">+</code> → <code class="val">Google Calendar</code> → <code class="val">Create an event</code>.
-        1일차 05강의 자격증명을 그대로 고릅니다.
+        05강의 자격증명을 그대로 고릅니다.
         <p>
           <code class="val">Calendar</code> → 본인 캘린더 (보통 본인 Gmail 주소)<br>
           <code class="val">Start</code> → 표현식 모드로 아래
@@ -243,7 +242,8 @@
     <p>매번 <code class="val">Execute workflow</code>를 누르지 않고 상시로 쓰려면,
        오른쪽 위 <code class="val">Publish</code> 버튼을 눌러 게시하고
        <code class="val">공문서 업로드 폼</code> 노드에 표시되는 상시 주소를 즐겨찾기에
-       넣어두면 됩니다.</p>
+       넣어두면 됩니다. 주소는 <code class="val">http://localhost:5678/form/...</code> 형태라
+       <b>이 PC에서만</b> 열리고, Docker의 n8n이 켜져 있을 때만 동작합니다.</p>
   </section>
 
   <section class="sec" id="trouble">
@@ -251,9 +251,10 @@
     <ul class="bullets">
       <li><b>파일을 찾을 수 없다는 오류</b> — <code class="val">Input Binary Field</code> 값과 폼 필드 이름 확인(왼쪽 INPUT 패널 참고)</li>
       <li><b>요약이 텅 빔</b> — 스캔본 PDF는 글자 추출 불가, 워드/한글에서 만든 PDF로 재시도</li>
-      <li><b>모델을 못 찾는다는 오류</b> — <code class="val">models/gemini-3.5-flash-lite</code> 직접 선택, 자격증명 확인</li>
+      <li><b><code class="val">401</code> 오류</b> — API 키 오타 또는 삭제된 키. 키를 새로 만들어 <code class="val">OpenAI account</code> 자격증명에 다시 붙여넣기</li>
+      <li><b><code class="val">429</code> <code class="val">You exceeded your current quota</code></b> — 크레딧 부족. <a href="../prep/openai.html#credit">크레딧 충전</a> 후 재실행</li>
       <li><b>텔레그램만 빨간색</b> — <code class="val">Chat ID</code> 숫자 확인, 봇에게 먼저 말 걸었는지 확인</li>
-      <li><b>계속 기다림</b> — 30초 정도는 정상, 오래 걸리면 멈춘 노드 확인</li>
+      <li><b>계속 기다림</b> — <code class="val">gpt-5-mini</code>는 AI 노드마다 5~20초 걸림. 30초 정도는 정상, 오래 걸리면 멈춘 노드 확인</li>
       <li><b>캘린더에 일정이 안 생김</b> — <code class="val">기한 추출</code> OUTPUT의 <code class="val">제출기한</code>이 <code class="val">2026-12-18</code>처럼 <b>YYYY-MM-DD</b>인지 확인(다른 모양이면 Description에 형식을 다시 강조)</li>
       <li><b>기한이 없는 공문에서 캘린더 노드만 빨간색</b> — 정상입니다. 마감이 없으면 <code class="val">제출기한</code>이 비어 일정을 만들 수 없지만, 위 갈래(요약)는 이미 끝나 있습니다</li>
       <li><b>기한 추출의 OUTPUT이 비어 있음</b> — 왼쪽 INPUT에 <code class="val">text</code>가 있는지, <code class="val">Text</code> 칸이 <code class="val">{{ $json.text }}</code>인지 확인</li>
@@ -312,7 +313,7 @@
     <div class="note warn">
       <b>불러온 뒤 반드시 확인하세요</b>
       이 파일에는 자격증명이 들어 있지 않습니다. 불러온 뒤
-      <code class="val">Google Gemini Chat Model</code>·<code class="val">Google Gemini Chat Model1</code>·
+      <code class="val">OpenAI Chat Model</code>·<code class="val">OpenAI Chat Model1</code>·
       <code class="val">텔레그램 발송</code>·<code class="val">기한 일정 등록</code> 네 노드를 각각 열어
       자격증명을 다시 골라야 합니다. 그리고 두 자리표시자를 본인 값으로 바꿔야 합니다.
       <p><code class="val">텔레그램 발송</code>의 <code class="val">Chat ID</code> →
@@ -328,7 +329,7 @@
   </section>
 
   <nav class="pager">
-    <a href="../day1/08.html">← 1일차 08 입력 폼으로 실제 접수받기</a>
+    <a href="../day1/08.html">← 08 입력 폼으로 실제 접수받기</a>
     <a href="p2.html">P2 매일 아침 민원 브리핑 봇 →</a>
   </nav>
 

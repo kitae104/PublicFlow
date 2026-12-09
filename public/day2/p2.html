@@ -21,7 +21,7 @@
   <section class="sec" id="why">
     <h2 class="sec-title">왜 이게 필요한가</h2>
     <ul class="bullets">
-      <li>1일차 자동화 덕분에 민원은 시트에 쌓이지만, 쌓이기만 함 — 매일 스크롤을 내려 건수를 세고 종류별로 눈대중하는 건 여전히 사람 몫</li>
+      <li>01~08강 자동화 덕분에 민원은 시트에 쌓이지만, 쌓이기만 함 — 매일 스크롤을 내려 건수를 세고 종류별로 눈대중하는 건 여전히 사람 몫</li>
       <li>세기·분류·요약은 <b>기계가 더 잘함</b> — 사람이 할 일은 요약을 읽고 오늘 무엇을 먼저 할지 정하는 것뿐</li>
       <li>해결: 매일 아침 9시 아무도 시키지 않아도 시트를 열어 전체 건수와 종류별 건수를 세고, 급해 보이는 건을 짚어 메일+텔레그램으로 보냄</li>
     </ul>
@@ -34,14 +34,14 @@
 
   <section class="sec" id="goal">
     <h2 class="sec-title">이번 시간에 만들 것</h2>
-    <p>매일 아침 9시가 되면 스스로 실행되어 1일차에 만든 구글 시트의 민원 기록을 전부 읽고, AI가 일일 브리핑을 작성해 메일과 텔레그램 두 곳에 동시에 보내는 워크플로우를 만듭니다.</p>
+    <p>매일 아침 9시가 되면 스스로 실행되어 03강에서 만든 구글 시트의 민원 기록을 전부 읽고, AI가 일일 브리핑을 작성해 메일과 텔레그램 두 곳에 동시에 보내는 워크플로우를 만듭니다.</p>
     <div class="note warn">
-      <b>1일차 시트에 민원이 몇 건 쌓여 있어야 함</b>
-      비어 있다면 1일차 워크플로우를 두세 번 실행하거나 시트에 직접 몇 줄 입력하세요.
+      <b>민원 시트에 민원이 몇 건 쌓여 있어야 함</b>
+      비어 있다면 08강 워크플로우를 두세 번 실행하거나 시트에 직접 몇 줄 입력하세요.
     </div>
     <figure class="capture" id="fig-d2-p2-1">
       <div class="capture-cap">[그림 P2-1] 완성 — 시각 트리거로 시작해 마지막 <code class="val">AI 브리핑 작성</code>에서 두 갈래로 갈라짐</div>
-      <img src="../assets/img/fig-d2-p2-1.png" alt="완성된 모습">
+      <div class="capture-guide">촬영 안내: P2 완성 캔버스 전체 — 매일 아침 9시 → 민원 현황 읽기 → 한 건으로 합치기 → AI 브리핑 작성(아래 OpenAI Chat Model) → 브리핑 메일·텔레그램 알림 두 갈래</div>
     </figure>
     <p class="hint">앞 네 노드는 일직선, 마지막에만 메일·텔레그램 두 갈래로 나뉨.</p>
   </section>
@@ -69,7 +69,7 @@
 
       <li><span class="step-title">구글 시트 읽어오기</span>
         <code class="val">+</code> → <code class="val">Google Sheets</code> → <code class="val">Get Row(s) in Sheet</code>(읽기)
-        <p>자격증명 1일차 재사용 → <code class="val">Document</code>=민원 시트, <code class="val">Sheet</code>=<code class="val">시트1</code></p>
+        <p>03강에서 만든 자격증명 재사용 → <code class="val">Document</code>=민원 시트, <code class="val">Sheet</code>=<code class="val">시트1</code></p>
       </li>
 
       <li><span class="step-title">여러 줄을 한 덩어리로 합치기</span>
@@ -100,15 +100,13 @@
 {{ JSON.stringify($json.data) }}</pre>
       </li>
 
-      <li><span class="step-title">Gemini 모델 붙이고 모델 이름 고르기</span>
-        아래쪽 <code class="val">+</code> → <code class="val">Google Gemini Chat Model</code> → 자격증명 재사용 → <code class="val">models/gemini-3.5-flash-lite</code> 직접 선택
-        <div class="note warn">
-          <b>모델은 매번 직접 골라야 함</b> — preview 모델은 예고 없이 사라질 수 있음
-        </div>
+      <li><span class="step-title">OpenAI 모델 붙이고 모델 확인하기</span>
+        아래쪽 <code class="val">Model</code> 자리 <code class="val">+</code> → <code class="val">OpenAI Chat Model</code> → 자격증명 <code class="val">OpenAI account</code> 재사용 → <code class="val">Model</code>이 <code class="val">gpt-5-mini</code>인지 확인
+        <span class="hint">민원이 많으면 답이 오기까지 5~20초 이상 걸릴 수 있음 — 기다리기</span>
       </li>
 
       <li><span class="step-title">브리핑 메일 보내기</span>
-        <code class="val">+</code> → <code class="val">Gmail</code>(1일차 자격증명)
+        <code class="val">+</code> → <code class="val">Gmail</code>(04강 자격증명)
         <p>
           <code class="val">To</code> = 본인 이메일(글자 그대로)<br>
           <code class="val">Subject</code> = 표현식, <code class="val">[일일 민원 브리핑] {{ $now.format('yyyy-MM-dd') }}</code><br>
@@ -146,6 +144,12 @@
       <li>메일 <b>한 통</b> + 텔레그램 <b>하나</b>, 전체 건수·종류별 건수 확인 = 성공</li>
       <li>확인 후 오른쪽 위 <code class="val">Publish</code> 누르기 — 게시해야 매일 9시 자동 실행</li>
     </ul>
+    <div class="note">
+      <b>내 PC가 켜져 있어야 9시에 실행됩니다</b>
+      n8n이 클라우드가 아니라 <b>내 PC의 Docker</b>에서 돌고 있으므로, 오전 9시에 PC가 꺼져 있거나
+      Docker Desktop(n8n)이 멈춰 있으면 그날 브리핑은 오지 않고, 나중에 켜도 몰아서 보내지 않습니다.
+      실제 업무에 쓰려면 출근해서 PC를 켜는 시각 이후로 시간을 잡거나, 늘 켜져 있는 서버·클라우드 n8n으로 옮기세요.
+    </div>
   </section>
 
   <section class="sec" id="trouble">
@@ -155,7 +159,7 @@
       <li><b>"민원이 없습니다"라고 나옴</b> — <code class="val">민원 현황 읽기</code>의 Document·Sheet 확인</li>
       <li><b>프롬프트에 <code class="val">[object Object]</code></b> — <code class="val">JSON.stringify</code> 누락 확인</li>
       <li><b>텔레그램 메시지가 빔</b> — <code class="val">텔레그램 알림</code>이 <code class="val">브리핑 메일</code> 뒤에 붙어있는지 확인, <code class="val">AI 브리핑 작성</code>에서 새로 연결</li>
-      <li><b>9시에 안 옴</b> — Publish 여부 및 <code class="val">Timezone</code>(<code class="val">Asia/Seoul</code>) 확인</li>
+      <li><b>9시에 안 옴</b> — PC·Docker가 켜져 있었는지, Publish 여부 및 <code class="val">Timezone</code>(<code class="val">Asia/Seoul</code>) 확인</li>
     </ul>
   </section>
 
@@ -200,7 +204,7 @@
       <b>불러온 뒤 반드시 확인하세요</b>
       이 파일에는 자격증명이 들어 있지 않습니다. 불러온 뒤
       <code class="val">민원 현황 읽기</code> ·
-      <code class="val">Google Gemini Chat Model</code> ·
+      <code class="val">OpenAI Chat Model</code> ·
       <code class="val">브리핑 메일</code> ·
       <code class="val">텔레그램 알림</code> 네 노드를 각각 열어 자격증명을 다시 골라야
       합니다. 그리고 아래 세 자리표시자를 본인 값으로 바꿔야 합니다.
@@ -221,7 +225,7 @@
 
   <nav class="pager">
     <a href="p1.html">← P1 공문서 요약 서비스</a>
-    <a href="p3.html">P3 엑셀 오류 찾기 →</a>
+    <a href="p3.html">P3 보도자료 초안 작성기 →</a>
   </nav>
 
 </main>

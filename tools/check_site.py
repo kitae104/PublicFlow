@@ -47,7 +47,7 @@ def is_external(url: str) -> bool:
 
 def lesson_pages(pages):
     """강의 페이지만 — index 와 prep 은 7섹션 규칙에서 제외."""
-    return [p for p in pages if p.parent.name in ("day1", "day2")]
+    return [p for p in pages if p.parent.name in ("day1", "day2", "day3")]
 
 
 def check_downloads(errors) -> None:
